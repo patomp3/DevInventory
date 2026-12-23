@@ -39,13 +39,13 @@ export function PrivateItemsClient({ rows, candidates }: { rows: Row[]; candidat
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold">{t("priv.title")}</h1>
-        <p className="mt-1 text-sm text-muted">{t("priv.desc1")} <b className="text-text-2">{t("priv.descBold")}</b> {t("priv.desc2")}</p>
+        <h1 className="page-title">{t("priv.title")}</h1>
+        <p className="mt-1.5 text-sm text-muted">{t("priv.desc1")} <b className="text-text-2">{t("priv.descBold")}</b> {t("priv.desc2")}</p>
       </div>
       {notice && <Alert tone="info">{notice}</Alert>}
 
-      {rows.length === 0 ? <p className="rounded-xl border border-dashed border-line p-10 text-center text-sm text-muted">{t("priv.empty")}</p> : (
-        <div className="overflow-x-auto rounded-xl border border-line">
+      {rows.length === 0 ? <p className="empty-state p-10 text-center text-sm text-muted">{t("priv.empty")}</p> : (
+        <div className="overflow-x-auto card">
           <table className="w-full text-sm">
             <caption className="sr-only">{t("priv.caption")}</caption>
             <thead className="bg-sidebar text-left text-xs text-muted">
@@ -76,17 +76,17 @@ export function PrivateItemsClient({ rows, candidates }: { rows: Row[]; candidat
           <div className="space-y-4">
             {err && <Alert>{err}</Alert>}
             <p className="text-sm text-text-2">{t("priv.item")} <b>{target.title}</b></p>
-            <div className="rounded-[10px] border border-line bg-code p-3 text-sm">
+            <div className="rounded-lg border border-line bg-code p-3 text-sm">
               <div className="text-xs text-muted">{t("priv.oldOwner")}</div>
               <div>{target.owner.name} <span className="text-muted">({target.owner.email})</span> <span className="rounded bg-red-500/10 px-1.5 text-xs text-red-200">{t("common.disabled")}</span></div>
               <div className="mt-1 text-xs text-muted">{t("priv.staysPrivate")}</div>
             </div>
             <fieldset className="space-y-1.5">
-              <legend className="text-[13px] font-semibold text-muted">{t("priv.recipient")}</legend>
+              <legend className="text-[13px] font-semibold text-text-2">{t("priv.recipient")}</legend>
               {candidates.length === 0 ? <p className="text-sm text-muted">{t("priv.noCandidates")}</p> : (
                 <div className="max-h-56 space-y-1 overflow-y-auto">
                   {candidates.map((c) => (
-                    <label key={c.id} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 text-sm ${pick === c.id ? "border-accent bg-accent-soft" : "border-line hover:bg-surface-hover"}`}>
+                    <label key={c.id} className={`option min-h-11 items-center text-sm ${pick === c.id ? "option-on" : ""}`}>
                       <input type="radio" name="owner" checked={pick === c.id} onChange={() => setPick(c.id)} className="accent-[var(--accent)]" />
                       <span>{c.name} <span className="text-xs text-muted">{c.email}</span></span>
                     </label>

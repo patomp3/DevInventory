@@ -6,7 +6,7 @@
 ## เอกสารที่ต้องอ่านก่อนทำงาน
 
 - `docs/design.md` — ออกแบบระบบทั้งหมด (v1.3) **เป็นแหล่งความจริงหลัก**: ข้อกำหนด §3, สิทธิ์ §4, stack §5, ข้อมูล §6, permission engine §7, ค้นหา §8, API §12, ความปลอดภัย §14, แผน §17, Google login เฟส 2 §19, การตัดสินใจ D1–D22 (**D22: รายการเป็น Note ชนิดเดียว + ป้าย kinds**)
-- `docs/ui-design.md` — UI spec (v1.4): tokens §3, โครงหน้า §4, รายละเอียดแต่ละหน้า §7, ลำดับสร้าง UI §10, ขอบเขตที่สร้างได้เลยเมื่อไม่มี mockup §1.1
+- `docs/ui-design.md` — UI spec (v2.0): tokens §3, โครงหน้า §4, รายละเอียดแต่ละหน้า §7, ลำดับสร้าง UI §10, ขอบเขตที่สร้างได้เลยเมื่อไม่มี mockup §1.1
 - ถ้าโค้ดขัดกับเอกสาร ให้ถามผู้ใช้ก่อนเปลี่ยนเอกสาร อย่าแก้เอกสารเงียบ ๆ
 
 ## Stack
@@ -28,7 +28,7 @@ Next.js 15 App Router (TypeScript, webpack) · Drizzle ORM + `pg` · PostgreSQL 
 | 7 | ถังขยะ, Admin › รายการส่วนตัว/audit log/ตั้งค่า/โอนเจ้าของ, backup + runbook | เสร็จ (e2e 264/264, ข้าม workspace 22/22, restore-test จริง) — **restic/compose บนเซิร์ฟเวอร์จริงยังไม่เคยรัน** |
 | 8 | ทดสอบตาม DoD, แก้บั๊ก, เอกสาร, deploy | ทำแล้ว: permission matrix, hardening (CSP/role DB/uuid), e2e-auth, CI · docker compose + Caddy/HTTPS ตรวจจริงแล้ว (stack ชั่วคราว) · **เหลือ:** backup restic รอบแรก, Playwright, deploy เซิร์ฟเวอร์จริง |
 
-เลื่อนไปเฟส 2 (อย่าทำตอนนี้): Google login, share รายบุคคล/กลุ่ม, access requests, pin, notifications, หน้า "บัญชีของฉัน", mobile (light mode ทำแล้วตามคำขอ — ดูหัวข้อ "ธีมสี")
+เลื่อนไปเฟส 2 (อย่าทำตอนนี้): Google login, share รายบุคคล/กลุ่ม, access requests, pin, notifications, หน้า "บัญชีของฉัน", mobile (light mode ทำแล้วและเป็นค่าเริ่มต้นตั้งแต่ ui-design v2.0 — ดูหัวข้อ "ธีมสี / หน้าตา")
 
 ## โครงสร้าง `source/`
 
@@ -98,10 +98,11 @@ npm run dev                      # http://localhost:3000
 
 ## ทดสอบ
 
-- `npm test` (Vitest, 135 เคส: i18n, theme, permission matrix (รวมถังขยะ), uuid, collection-order, audit-format (CSV), search (normalize/parseQuery/query), snippet (ไฮไลต์), password policy, item-content, attachment-meta, item-history) · `npm run typecheck` · `npm run build`
+- `npm test` (Vitest, 144 เคส: nav-tree, i18n, theme, permission matrix (รวมถังขยะ + cascadeDecision), uuid, collection-order, audit-format (CSV), search (normalize/parseQuery/query), snippet (ไฮไลต์), password policy, item-content, attachment-meta, item-history) · `npm run typecheck` · `npm run build`
 - e2e (ต้องมีเซิร์ฟเวอร์รันอยู่ + DB ที่ seed แล้ว + `psql`; เขียนเป็น bash — บน Windows ใช้ Git Bash/WSL): `scripts/e2e-auth.sh` (login lockout, เชิญ, รีเซ็ตรหัส, ปิดบัญชี) และ `scripts/e2e-items.sh` (สิทธิ์/สืบทอด/409/ความลึก + ป้าย/tag/Markdown) ตั้งตัวแปร env `B`, `PSQL`, `ADMIN_EMAIL`, `ADMIN_PW`, `MEMBER_EMAIL`, `PY` ให้ตรงกับเครื่อง — บนเครื่องนี้: `PY=python` (python3 เป็นแค่ stub ของ Store), `PSQL="docker exec -i source-db-1 psql -U inventory inventory"`, `B=http://localhost:3100`
 - **สร้าง workspace ทดสอบ + ตัวแปร:** `npx tsx --env-file=.env scripts/e2e-workspace.ts /tmp/e2e.env` แล้ว `set -a; . /tmp/e2e.env; set +a` (ได้ `ADMIN_EMAIL`/`ADMIN_PW`/`MEMBER_EMAIL`/`INVITE_EMAIL`) · `npm run e2e:matrix` สร้างข้อมูลของตัวเอง (ต้องมีเซิร์ฟเวอร์ที่ B=http://localhost:3100) · CI รันทั้งสามชุดใน `.github/workflows/ci.yml`
-- e2e-items.sh นับจำนวนแบบ workspace ว่าง จึงควรรันกับ workspace ใหม่ที่มี admin คนเดียว และ `MEMBER_EMAIL` ที่ไม่เคยใช้ (ผลล่าสุด 2026-11-06 สัปดาห์ 8: items 267/267, auth 90/90; + `npm run e2e:matrix` 690/690) · ข้อความไทยใน curl ต้องเขียนเป็น `\uXXXX`/`%XX` เพราะ Git Bash ทำ argv ภาษาไทยเพี้ยน · `curl -F file=@…` บน Windows อ่าน path แบบ `/tmp/…` ไม่ได้ ต้องใช้ `cygpath -m` (สคริปต์ทำให้แล้ว)
+- e2e-items.sh นับจำนวนแบบ workspace ว่าง จึงควรรันกับ workspace ใหม่ที่มี admin คนเดียว และ `MEMBER_EMAIL` ที่ไม่เคยใช้ (ผลล่าสุด 2026-11-23 ตรวจทวน phase 1: items 267/267, auth 97/97, `npm run e2e:matrix` 690/690, restore-test ผ่าน — รันบน Postgres ชั่วคราวแยกจาก stack จริง; ถ้าตั้ง `FILES_DIR` อื่นนอกจาก `./data/files` ต้องส่ง `FILES_HOST` ให้ e2e-items.sh) · ข้อความไทยใน curl ต้องเขียนเป็น `\uXXXX`/`%XX` เพราะ Git Bash ทำ argv ภาษาไทยเพี้ยน · `curl -F file=@…` บน Windows อ่าน path แบบ `/tmp/…` ไม่ได้ ต้องใช้ `cygpath -m` (สคริปต์ทำให้แล้ว)
+- **`npm run e2e:cascade`** (`scripts/e2e-cascade.ts`): ทดสอบเปลี่ยนสิทธิ์ Collection แบบ "ใช้กับชั้นย่อยด้วย" (design §4.4 ข้อ 8) ผ่าน lib โดยตรง ไม่ต้องมีเซิร์ฟเวอร์ สร้าง workspace ของตัวเอง (19 เคส: ไม่ cascade, 403/404/ข้าม workspace, เจ้าของ/Admin, ของส่วนตัวคนอื่นไม่แตะไม่นับ, audit) — ต้องมี `BETTER_AUTH_SECRET` ใน env
 - เพิ่มเทสต์ทุกครั้งที่แตะ permission engine; ทุก endpoint ใหม่ต้องมีเคส "ไม่มีสิทธิ์ → 404" และ "ข้าม workspace"
 - ยังไม่มีเทส UI/Playwright (อยู่ในแผนสัปดาห์ 8) — หน้า Editor/Detail/หน้าแรก ตรวจในเบราว์เซอร์แล้ว แต่หน้า Login/Admin/Collection ของสัปดาห์ 2–3 ยังไม่ได้ไล่ดูละเอียดเทียบ ui-design
 - พอร์ต 3000 บนเครื่องนี้มีบริการอื่น (Gotenberg) จับอยู่ — `.claude/launch.json` รัน dev ที่ **3100**
@@ -172,11 +173,16 @@ npm run dev                      # http://localhost:3000
 - แปลครบทุกหน้าแล้ว (ตรวจด้วยการเดิน 22 หน้าในโหมด en บน DB ชั่วคราว: ไม่มีตัวอักษรไทยใน HTML) **ข้อยกเว้น:** (1) เนื้อหาที่ผู้ใช้เขียนเอง/ชื่อ Collection/ชื่อรายการ, (2) การแสดง History ของ snapshot ก่อน D22 ที่แปลงเป็น Markdown ภาษาไทย (`item-history.ts` หัวข้อ "วิธีรัน/วิธีใช้"), (3) ข้อความ log ฝั่งเซิร์ฟเวอร์/คอมเมนต์ · ภาษาไทยอาจมีคำอังกฤษปนได้ (Collection, Inbox, Audit log ฯลฯ) แต่ภาษาอังกฤษต้องไม่มีไทย
 - **ข้อความ UI ใหม่ต้องเพิ่มทั้ง th และ en** (ไม่ hardcode ไทยใน JSX)
 
-## ธีมสี (dark/light) — ข้อควรรู้
+## ธีมสี / หน้าตา (ui-design v2.0) — ข้อควรรู้
 
-- ปุ่มธีม (พระจันทร์/ดวงอาทิตย์, `ThemeSwitcher`) อยู่ข้างธงภาษา → `PUT /api/v1/me/theme` `{theme}` ตั้ง cookie `di-theme` และบันทึก `users.theme` (migration `0006`, ค่าเริ่มต้น `dark`) ของตัวเอง · root layout ตั้ง `<html data-theme>` จากบัญชี/cookie (ไม่มี = dark) จึงไม่กะพริบ · ปุ่มเปลี่ยน `data-theme` ทันทีแล้วค่อยบันทึก
-- **สีทั้งหมดต้องมาจาก token ใน `globals.css`** (`:root` = dark, `:root[data-theme="light"]` = light): โครงหน้า/ข้อความ/เส้น/accent + สีโค้ด `--syn-*` (Shiki ใน `highlight.ts` และ CodeMirror ใน `CodeEditor.tsx` ใช้ `var(--syn-*)` ไม่ใช้ hex) — **ห้าม hardcode สี hex ใน component** · สี Tailwind ที่ใช้เป็นตัวอักษร (red-200/300, emerald-200/300) ถูก override ใน light ให้เข้มขึ้น ถ้าเพิ่มสีพาเลตต์ใหม่ต้องเพิ่ม override ด้วย
-- light เป็นชุดสีที่ผมกำหนดเอง (accent เป็นเหลืองน้ำตาลเข้ม `#a16207` เพื่อให้ตัวอักษรอ่านได้บนพื้นขาว) **ui-design §3 ยังระบุแค่ dark — ยังไม่ได้แก้เอกสารออกแบบ**
+- **หน้าตาตาม `DESIGN-meta.md`** (ไฟล์อ้างอิงที่ root, ดู ui-design §2–§3): พื้นขาวเป็นค่าเริ่มต้น, ปุ่มแคปซูลโคบอลต์ `#0064e0`, การ์ดมุม 16/24, ตัวกรอง/แท็บที่เลือกเป็นแคปซูลสีหมึก · ไม่ใช้ชื่อ/โลโก้/ฟอนต์ของเจ้าของต้นฉบับ (ใช้ IBM Plex Sans Thai 400–700) · ไม่ใช้ letter-spacing ติดลบกับไทย
+- **ใช้ component classes ใน `globals.css`** (`@layer components`): `.btn` + `.btn-primary|secondary|outline|danger|quiet` (+ `.btn-sm|xs|icon`), `.input`, `.search-pill`, `.card`/`.card-lg`/`.empty-state`, `.chip`/`.chip-active`, `.option`/`.option-on`, `.badge`, `.kbd`, `.page-title`, `.section-title` — **หน้าใหม่ใช้ class เหล่านี้ อย่าเขียนสตริง Tailwind ของปุ่ม/ช่องกรอกเอง** · `Button` ใน `ui.tsx` ห่อ `.btn` ให้แล้ว
+- **เปลี่ยนหน้าหลังแก้ข้อมูลใช้ `pushFresh(router, url)`** (`src/lib/nav-refresh.ts`) ห้ามเขียน `router.push(url); router.refresh()` ติดกัน — refresh ถูกทิ้ง sidebar (tree/จำนวน) ไม่อัปเดต; ถ้าอยู่หน้าเดิมใช้ `router.refresh()` ได้ตรง ๆ
+- **Sidebar** (`AppShell` + `CollectionTree`, ui-design §4): หน้าใหม่ที่แสดงรายการเดียวให้ใส่ `<ActiveLocation at={itemLocation(item)} />` เพื่อเน้นตำแหน่งใน sidebar (`itemLocation` ไม่ส่ง id ของ Collection ที่ผู้ใช้มองไม่เห็น) · logic pure อยู่ที่ `src/lib/nav-tree.ts` · กล่อง tree และ span ชื่อต้องเป็น `relative` ไม่งั้น `sr-only` ทำให้เกิด scrollbar ซ้อน
+- **ไอคอนสิทธิ์** ใช้ `VisIcon`/`VisTile` (`src/components/VisIcon.tsx`, สีจาก token `--vis-private|view|edit` + `-soft`) — ห้ามกลับไปใช้อีโมจิ 🔒/👥/✏️
+- **`--accent` = พื้นปุ่มหลักเท่านั้น** ตัวอักษร/ลิงก์สีเน้นใช้ `text-link` (`--accent-text`: light โคบอลต์, dark `#5aa2ff`) — อย่าใช้ `text-accent` (ใน dark อ่านไม่ออก) · ที่เลือกแบบแท็บใช้ `bg-ink text-on-ink`
+- ปุ่มธีม (พระจันทร์/ดวงอาทิตย์, `ThemeSwitcher`) อยู่ข้างธงภาษา → `PUT /api/v1/me/theme` `{theme}` ตั้ง cookie `di-theme` และบันทึก `users.theme` ของตัวเอง · **ค่าเริ่มต้น `light`** (migration `0007` เปลี่ยน default และเปลี่ยนผู้ใช้เดิมทุกคนเป็น light ครั้งเดียว) · root layout ตั้ง `<html data-theme>` จากบัญชี/cookie จึงไม่กะพริบ
+- **สีทั้งหมดต้องมาจาก token ใน `globals.css`** (`:root` = light, `:root[data-theme="dark"]` = dark) รวมสีโค้ด `--syn-*` (Shiki/CodeMirror ใช้ `var(--syn-*)`), เงา `--shadow-*`, ฉากหลัง `--overlay` — **ห้าม hardcode สี hex ใน component** (ยกเว้นสีธงใน `LanguageSwitcher`) · สี Tailwind ที่ใช้เป็นตัวอักษร (red-200/300, emerald-200/300) ถูก override ใน light ให้เข้มขึ้น ถ้าเพิ่มสีพาเลตต์ใหม่ต้องเพิ่ม override ด้วย · `--text-faint` ห้ามใช้บนพื้น `--surface` (คอนทราสต์ไม่ถึง 4.5)
 
 ## ช่องว่างที่รู้อยู่แล้ว (ทำตอนถึงสัปดาห์ที่เกี่ยวข้อง)
 

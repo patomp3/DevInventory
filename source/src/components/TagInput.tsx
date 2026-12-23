@@ -59,9 +59,9 @@ export function TagInput({ value, onChange }: { value: string[]; onChange: (v: s
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="text-[13px] font-semibold text-muted">Tag</label>
+      <label htmlFor={id} className="text-[13px] font-semibold text-text-2">Tag</label>
       <div className="relative">
-        <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-[10px] border border-line bg-code px-2 py-1.5 focus-within:outline focus-within:outline-2 focus-within:outline-accent">
+        <div className="input flex flex-wrap items-center gap-1.5 px-2 py-1.5">
           {value.map((t) => (
             <span key={t} className="inline-flex items-center gap-1 rounded-md bg-surface-hover py-0.5 pl-2 pr-1 text-xs text-text-2">
               {t}
@@ -76,11 +76,11 @@ export function TagInput({ value, onChange }: { value: string[]; onChange: (v: s
             className="min-w-24 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-faint" />
         </div>
         {open && shown.length > 0 && (
-          <ul id={`${id}-list`} role="listbox" className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-[10px] border border-line bg-sidebar py-1 shadow-lg">
+          <ul id={`${id}-list`} role="listbox" className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-line bg-sidebar py-1 shadow-lg">
             {shown.map((s, i) => (
               <li key={s.slug} id={`${id}-o${i}`} role="option" aria-selected={i === hi}
                 onMouseDown={(e) => { e.preventDefault(); add(s.name); }}
-                className={`flex cursor-pointer items-center justify-between px-3 py-2 text-sm ${i === hi ? "bg-accent-soft text-accent" : "text-text-2 hover:bg-surface-hover"}`}>
+                className={`flex cursor-pointer items-center justify-between px-3 py-2 text-sm ${i === hi ? "bg-accent-soft text-link" : "text-text-2 hover:bg-surface-hover"}`}>
                 <span>{s.name}</span><span className="font-mono text-xs text-muted">{s.count}</span>
               </li>
             ))}

@@ -37,7 +37,7 @@ export function LoginForm() {
       )}
       <Field label={t("login.email")} type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       <Field label={t("login.password")} type={show ? "text" : "password"} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)}
-        right={<button type="button" onClick={() => setShow(!show)} className="rounded px-2 text-xs text-muted hover:text-text" aria-pressed={show}>{show ? t("common.hide") : t("common.show")}</button>} />
+        right={<button type="button" onClick={() => setShow(!show)} className="rounded-full px-2.5 py-1 text-xs font-semibold text-muted hover:bg-surface hover:text-text" aria-pressed={show}>{show ? t("common.hide") : t("common.show")}</button>} />
       <Button type="submit" className="w-full" disabled={busy || !email || !password}>{t("login.submit")}</Button>
     </form>
   );

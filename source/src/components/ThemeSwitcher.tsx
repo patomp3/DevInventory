@@ -40,11 +40,11 @@ export function ThemeSwitcher() {
 
   return (
     <div className="flex flex-col items-end gap-0.5">
-      <div role="group" aria-label={t("theme.label")} className="inline-flex gap-0.5">
+      <div role="group" aria-label={t("theme.label")} className="inline-flex gap-0.5 rounded-full bg-surface p-0.5">
         {THEMES.map((th) => (
           <button key={th} type="button" onClick={() => choose(th)} aria-pressed={th === current}
             title={t(`theme.${th}`)} aria-label={t(`theme.${th}`)}
-            className={`flex items-center rounded border p-[3px] ${th === current ? "border-accent bg-accent-soft text-accent" : "border-transparent text-muted hover:bg-surface-hover hover:text-text"}`}>
+            className={`flex h-7 w-7 items-center justify-center rounded-full ${th === current ? "bg-card text-text shadow-[var(--shadow-pop)]" : "text-muted hover:text-text"}`}>
             <Icon theme={th} />
           </button>
         ))}

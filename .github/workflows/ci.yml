@@ -58,6 +58,8 @@ jobs:
           echo "เซิร์ฟเวอร์ไม่พร้อม"; cat /tmp/server.log; exit 1
       - name: Permission matrix (§16.1) + flow หลัก (§16.3)
         run: npm run e2e:matrix
+      - name: เปลี่ยนสิทธิ์ Collection แบบใช้กับชั้นย่อย (§4.4 ข้อ 8)
+        run: npm run e2e:cascade
       - name: e2e รายการ/ไฟล์แนบ/ประวัติ/ค้นหา/ถังขยะ/Admin
         run: |
           npx tsx scripts/e2e-workspace.ts /tmp/e2e-items.env

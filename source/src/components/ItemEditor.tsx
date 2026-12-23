@@ -11,6 +11,7 @@ import { Alert, Button, Field } from "@/components/ui";
 import { KIND_HINT, KIND_LABEL, KINDS, type Kind } from "@/lib/item-content";
 import type { Setting } from "@/lib/permissions";
 import { VIS_LABEL } from "@/lib/visibility-labels";
+import { pushFresh } from "@/lib/nav-refresh";
 
 export type EditorInitial = {
   id?: string; version?: number; title: string; summary: string; body: string; collectionId: string; kinds: Kind[]; tags: string[];
@@ -62,10 +63,10 @@ export function ItemEditor({ initial, targets, attachments = [] }: { initial: Ed
       }
       if (failed.length) {
         alert(`${t("editor.uploadPartial", { n: failed.length })}\n${failed.join("\n")}\n\n${t("editor.willOpenEdit")}`);
-        router.push(`/i/${id}/edit`); router.refresh();
+        pushFresh(router, `/i/${id}/edit`);
         return;
       }
-      router.push(`/i/${id}`); router.refresh();
+      pushFresh(router, `/i/${id}`);
       return;
     }
     if (r.status === 409) setConflict(r.data.current);
@@ -96,17 +97,17 @@ export function ItemEditor({ initial, targets, attachments = [] }: { initial: Ed
     router.back();
   }
 
-  const select = "min-h-11 w-full rounded-[10px] border border-line bg-code px-3";
-  const label = "text-[13px] font-semibold text-muted";
+  const select = "input";
+  const label = "text-[13px] font-semibold text-text-2";
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); save(); }}>
       {/* แถบบน (ui-design §7.5) */}
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <button type="button" onClick={cancel} aria-label={t("common.back")} className="rounded-lg px-2 py-1 text-muted hover:bg-surface-hover">←</button>
-        <h1 className="text-xl font-semibold">{editing ? t("editor.editTitle") : t("editor.newTitle")}</h1>
+        <h1 className="page-title">{editing ? t("editor.editTitle") : t("editor.newTitle")}</h1>
         <span className="text-xs text-muted">
-          {editing && t("editor.versionN", { v: version ?? 0 })}{editing && dirty && " · "}{dirty && <span className="text-accent">{t("editor.unsaved")}</span>}
+          {editing && t("editor.versionN", { v: version ?? 0 })}{editing && dirty && " · "}{dirty && <span className="text-link">{t("editor.unsaved")}</span>}
         </span>
         <div className="ml-auto flex gap-2">
           <Button type="button" variant="secondary" onClick={cancel}>{t("common.cancel")}</Button>
@@ -136,7 +137,7 @@ export function ItemEditor({ initial, targets, attachments = [] }: { initial: Ed
                 const on = kinds.includes(k);
                 return (
                   <label key={k} title={t(KIND_HINT[k])}
-                    className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm ${on ? "border-accent bg-accent-soft text-accent" : "border-line text-text-2 hover:bg-surface-hover"}`}>
+                    className={`option min-h-11 items-center gap-2 text-sm ${on ? "option-on font-semibold" : "text-text-2"}`}>
                     <input type="checkbox" checked={on} onChange={() => toggleKind(k)} className="accent-[var(--accent)]" />
                     {KIND_LABEL[k]}
                   </label>

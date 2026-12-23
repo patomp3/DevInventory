@@ -5,7 +5,6 @@ import type { MsgKey } from "@/lib/i18n/messages";
 export const VIS_LABEL: Record<Setting, MsgKey> = {
   private: "vis.private", workspace_view: "vis.workspace_view", workspace_edit: "vis.workspace_edit", inherit: "vis.inherit",
 };
-export const VIS_ICON: Record<Setting, string> = { private: "🔒", workspace_view: "👥", workspace_edit: "✏️", inherit: "↳" };
 export const VIS_HELP: Record<Effective, MsgKey> = {
   private: "vis.help.private",
   workspace_view: "vis.help.workspace_view",

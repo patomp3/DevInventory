@@ -5,17 +5,21 @@ import { tNow } from "@/lib/i18n/client";
 import type { MsgKey } from "@/lib/i18n/messages";
 import { Alert, Button, Dialog } from "@/components/ui";
 import type { Effective, Setting } from "@/lib/permissions";
-import { VIS_HELP, VIS_ICON, VIS_LABEL } from "@/lib/visibility-labels";
+import { VIS_HELP, VIS_LABEL } from "@/lib/visibility-labels";
+import { VisIcon } from "@/components/VisIcon";
 
 /** ตัวเลือกสิทธิ์ของ Collection หรือรายการ (ui-design §7.6) */
 export function PermissionDialog({
-  title, current, effective, canInherit, widerWarning, onSave, onClose,
+  title, current, effective, canInherit, widerWarning, cascade = false, onSave, onClose,
 }: {
   title: string; current: Setting; effective: Effective; canInherit: boolean; widerWarning?: string;
-  onSave: (v: Setting) => Promise<string | void>; onClose: () => void;
+  /** แสดงตัวเลือก "ใช้กับ Collection ย่อยและรายการข้างใน" (เฉพาะ Collection) */
+  cascade?: boolean;
+  onSave: (v: Setting, applyToChildren: boolean) => Promise<string | void>; onClose: () => void;
 }) {
   const t = useT();
   const [value, setValue] = useState<Setting>(current);
+  const [apply, setApply] = useState(false);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const opts: Setting[] = [...(canInherit ? (["inherit"] as const) : []), "private", "workspace_view", "workspace_edit"];
@@ -28,21 +32,31 @@ export function PermissionDialog({
         <fieldset className="space-y-2">
           <legend className="sr-only">{t("vis.level")}</legend>
           {opts.map((o) => (
-            <label key={o} className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-[10px] border px-3 py-2.5 ${value === o ? "border-accent bg-accent-soft" : "border-line"}`}>
+            <label key={o} className={`option min-h-11 items-start ${value === o ? "option-on" : ""}`}>
               <input type="radio" name="vis" className="mt-1" checked={value === o} onChange={() => setValue(o)} />
               <span>
-                <span className="text-sm font-medium"><span aria-hidden>{VIS_ICON[o]}</span> {t(VIS_LABEL[o])}</span>
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold"><VisIcon value={o} size={16} />{t(VIS_LABEL[o])}</span>
                 <span className="block text-xs text-muted">{o === "inherit" ? t("vis.inheritHelp") : t(VIS_HELP[o])}</span>
               </span>
             </label>
           ))}
         </fieldset>
         {widening && widerWarning && <Alert tone="warn">{widerWarning}</Alert>}
+        {cascade && (
+          <label className={`option items-start ${apply ? "option-on" : ""}`}>
+            <input type="checkbox" className="mt-1" checked={apply} onChange={(e) => setApply(e.target.checked)} />
+            <span>
+              <span className="text-sm font-semibold">{t("coll.applyChildren")}</span>
+              <span className="block text-xs text-muted">{t("coll.applyChildrenHelp")}</span>
+            </span>
+          </label>
+        )}
+        {cascade && apply && value !== "private" && <Alert tone="warn">{t("coll.applyChildrenWarn")}</Alert>}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>{t("common.cancel")}</Button>
-          <Button disabled={busy || value === current} onClick={async () => {
+          <Button disabled={busy || (value === current && !apply)} onClick={async () => {
             setBusy(true);
-            const e = await onSave(value);
+            const e = await onSave(value, apply);
             if (e) { setErr(e); setBusy(false); }
           }}>{t("vis.savePerm")}</Button>
         </div>

@@ -9,8 +9,8 @@ export default async function Page() {
   const items = await listItems(ctx, { kind: "mine" });
   return (
     <>
-      <h1 className="text-2xl font-semibold">{t("nav.mine")}</h1>
-      <p className="mb-5 mt-1 text-sm text-muted">{t("mine.desc")}</p>
+      <h1 className="page-title">{t("nav.mine")}</h1>
+      <p className="mb-6 mt-1.5 text-base text-muted">{t("mine.desc")}</p>
       <ItemList items={items} empty={t("common.noItems")} />
     </>
   );

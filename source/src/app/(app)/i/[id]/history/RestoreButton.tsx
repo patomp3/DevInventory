@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useT } from "@/components/LocaleProvider";
 import { api } from "@/components/PermissionDialog";
 import { Alert, Button, Dialog } from "@/components/ui";
+import { pushFresh } from "@/lib/nav-refresh";
 
 /** กู้เวอร์ชัน: ยืนยันก่อน แล้วสร้างเป็นเวอร์ชันใหม่ (ประวัติเดิมอยู่ครบ) */
 export function RestoreButton({ itemId, version, currentVersion }: { itemId: string; version: number; currentVersion: number }) {
@@ -16,7 +17,7 @@ export function RestoreButton({ itemId, version, currentVersion }: { itemId: str
   async function restore() {
     setBusy(true); setErr("");
     const r = await api(`/api/v1/items/${itemId}/versions/${version}/restore`, "POST", { version: currentVersion });
-    if (r.ok) { router.push(`/i/${itemId}`); router.refresh(); return; }
+    if (r.ok) { pushFresh(router, `/i/${itemId}`); return; }
     setErr(r.status === 409 ? t("hist.conflict") : r.error!);
     setBusy(false);
   }

@@ -46,7 +46,7 @@ export function ConflictDialog({ current, mine, onUseLatest, onOverwrite, onClos
         </p>
         <FieldChanges changes={changes} />
         {shown.length > 0 ? (
-          <div className="max-h-72 overflow-y-auto rounded-xl">
+          <div className="max-h-72 overflow-y-auto rounded-2xl">
             <BodyDiff rows={shown} leftLabel={t("conflict.latestLabel", { v: current.version })} rightLabel={t("conflict.yours")} />
             {diffRows.length > shown.length && <p className="mt-1 text-xs text-muted">{t("conflict.showing", { shown: shown.length, total: diffRows.length })}</p>}
           </div>

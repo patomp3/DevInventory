@@ -15,7 +15,7 @@ export function FieldChanges({ changes }: { changes: FieldChange[] }) {
   const t = useT();
   if (!changes.length) return null;
   return (
-    <ul className="space-y-1.5 rounded-xl border border-line bg-sidebar p-4 text-sm">
+    <ul className="space-y-1.5 card p-4 text-sm">
       {changes.map((c) => (
         <li key={c.field} className="flex flex-wrap items-baseline gap-2">
           <span className="w-28 shrink-0 text-xs font-semibold text-muted">{t(FIELD_LABEL[c.field])}</span>
@@ -31,7 +31,7 @@ export function FieldChanges({ changes }: { changes: FieldChange[] }) {
 /** diff เนื้อหาแบบ side-by-side (ซ้าย = เวอร์ชันก่อนหน้า, ขวา = เวอร์ชันที่เลือก) บรรทัดยาวตัดขึ้นบรรทัดใหม่ */
 export function BodyDiff({ rows, leftLabel, rightLabel }: { rows: DiffRow[]; leftLabel: string; rightLabel: string }) {
   const t = useT();
-  if (!rows.length) return <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">{t("diff.emptyBoth")}</p>;
+  if (!rows.length) return <p className="empty-state p-6 text-center text-sm text-muted">{t("diff.emptyBoth")}</p>;
   const changed = rows.some((r) => r.left?.kind !== "same" || r.right?.kind !== "same");
   const side = (c: DiffRow["left"], n: number) => (
     <div className={`flex min-w-0 ${c ? CELL[c.kind] : "bg-surface"}`}>
@@ -41,7 +41,7 @@ export function BodyDiff({ rows, leftLabel, rightLabel }: { rows: DiffRow[]; lef
   );
   let l = 0, r = 0;
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-code">
+    <div className="overflow-hidden rounded-2xl border border-line bg-code">
       <div className="grid grid-cols-2 border-b border-line bg-sidebar text-xs text-muted">
         <div className="px-3 py-2">{leftLabel}</div>
         <div className="border-l border-line px-3 py-2">{rightLabel}</div>

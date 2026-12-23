@@ -6,6 +6,7 @@ import { api } from "@/components/PermissionDialog";
 import { Alert, Button, Dialog, Field } from "@/components/ui";
 import { VIS_LABEL } from "@/lib/visibility-labels";
 import type { Setting } from "@/lib/permissions";
+import { pushFresh } from "@/lib/nav-refresh";
 
 /** สร้าง Collection ใหม่ (หรือ sub-collection ถ้ามี parentId) */
 export function NewCollectionButton({ parentId, label = "+ Collection", variant = "ghost" }: { parentId?: string; label?: string; variant?: "ghost" | "secondary" }) {
@@ -24,19 +25,19 @@ export function NewCollectionButton({ parentId, label = "+ Collection", variant 
     const r = await api("/api/v1/collections", "POST", { name, parentId: parentId ?? null, visibility: vis });
     if (!r.ok) { setErr(r.error!); setBusy(false); return; }
     setOpen(false); setName(""); setBusy(false);
-    router.push(`/c/${r.data.id}`); router.refresh();
+    pushFresh(router, `/c/${r.data.id}`);
   }
   return (
     <>
-      <Button variant={variant} className="min-h-9 px-3" onClick={() => setOpen(true)}>{label}</Button>
+      <Button variant={variant} className="btn-sm" onClick={() => setOpen(true)}>{label}</Button>
       {open && (
         <Dialog title={parentId ? t("coll.createSub") : t("coll.create")} onClose={() => setOpen(false)} width={460}>
           <form onSubmit={submit} className="space-y-4">
             {err && <Alert>{err}</Alert>}
             <Field label={t("common.name")} required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
             <div className="space-y-1.5">
-              <label htmlFor="cvis" className="text-[13px] font-semibold text-muted">{t("vis.level")}</label>
-              <select id="cvis" value={vis} onChange={(e) => setVis(e.target.value as Setting)} className="min-h-11 w-full rounded-[10px] border border-line bg-code px-3">
+              <label htmlFor="cvis" className="text-[13px] font-semibold text-text-2">{t("vis.level")}</label>
+              <select id="cvis" value={vis} onChange={(e) => setVis(e.target.value as Setting)} className="input">
                 {opts.map((o) => <option key={o} value={o}>{t(VIS_LABEL[o])}</option>)}
               </select>
             </div>

@@ -79,13 +79,13 @@ export function AttachmentPanel({ itemId, files, onFiles, pending, onPending }: 
 
   return (
     <section aria-labelledby="att-h" className="space-y-2">
-      <h2 id="att-h" className="text-[13px] font-semibold text-muted">{t("att.title")} {total > 0 && <span className="font-mono font-normal">({total})</span>}</h2>
+      <h2 id="att-h" className="text-[13px] font-semibold text-text-2">{t("att.title")} {total > 0 && <span className="font-mono font-normal">({total})</span>}</h2>
       <div
         onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); if (e.dataTransfer.files.length) add(e.dataTransfer.files); }}
-        className={`rounded-[10px] border border-dashed p-4 text-center text-sm ${over ? "border-accent bg-accent-soft text-accent" : "border-line text-muted"}`}>
+        className={`rounded-2xl border border-dashed p-5 text-center text-sm ${over ? "border-link bg-accent-soft text-link" : "border-line-strong text-muted"}`}>
         <p>{t("att.drop")}{" "}
-          <button type="button" onClick={() => input.current?.click()} className="text-accent underline">{t("att.choose")}</button>
+          <button type="button" onClick={() => input.current?.click()} className="text-link underline">{t("att.choose")}</button>
         </p>
         <p className="mt-1 text-xs">{t("att.limit")}{!itemId && ` · ${t("att.afterSave")}`}</p>
         <input ref={input} type="file" multiple hidden onChange={(e) => { if (e.target.files) add(e.target.files); e.target.value = ""; }} />
@@ -93,7 +93,7 @@ export function AttachmentPanel({ itemId, files, onFiles, pending, onPending }: 
       {busy > 0 && <p role="status" className="text-xs text-muted">{t("att.uploading", { n: busy })}</p>}
       {errs.length > 0 && <ul role="alert" className="space-y-0.5 text-xs text-red-300">{errs.map((e, i) => <li key={i}>{e}</li>)}</ul>}
       {total > 0 && (
-        <ul className="divide-y divide-[var(--border-row)] rounded-[10px] border border-line">
+        <ul className="divide-y divide-[var(--border-row)] rounded-lg border border-line">
           {files.map((a) => (
             <li key={a.id} className="flex items-center gap-2 px-3 py-2 text-sm">
               <a href={url(a.id)} target="_blank" rel="noopener" className="min-w-0 flex-1 truncate text-text-2 hover:text-text" title={a.name}>{a.name}</a>

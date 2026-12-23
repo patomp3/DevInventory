@@ -7,7 +7,7 @@ import { collections, items, workspaces } from "@/lib/db/schema";
 import { AppError, notFound } from "@/lib/errors";
 import { isUuid } from "@/lib/uuid";
 import { orderCollections } from "@/lib/collection-order";
-import { canEdit, canManage, canView, resolveEffective, visibleItemsWhere, type Ctx, type Effective, type Setting } from "@/lib/permissions";
+import { canEdit, canManage, canView, cascadeDecision, resolveEffective, visibleItemsWhere, type Ctx, type Effective, type Setting } from "@/lib/permissions";
 
 export type Tx = Parameters<Parameters<ReturnType<typeof db>["transaction"]>[0]>[0];
 export type CollectionRow = typeof collections.$inferSelect;
@@ -110,12 +110,46 @@ export async function createCollection(ctx: Ctx, input: CollectionInput, req: Re
   });
 }
 
+/** ผลของ "ใช้กับชั้นย่อยด้วย": จำนวนที่เปลี่ยนเป็น inherit และจำนวนที่ข้าม (เฉพาะที่ผู้ทำมองเห็น) */
+export type CascadeResult = { collections: number; items: number; skipped: number };
+
+/**
+ * ตั้งลูกหลานทั้งหมดของ Collection ให้เป็น `inherit` (design §4.4 ข้อ 8) — เรียกภายใน transaction ก่อน recomputeSubtree
+ * เปลี่ยนเฉพาะสิ่งที่ผู้ทำจัดการได้ (cascadeDecision) · ของที่มองไม่เห็นไม่แตะและไม่นับ · audit ทีละชิ้น
+ */
+async function cascadeInherit(tx: Tx, ctx: Ctx, root: CollectionRow, req: Request | null): Promise<CascadeResult> {
+  const all = await tx.select().from(collections).where(and(eq(collections.workspaceId, ctx.workspaceId), isNull(collections.deletedAt)));
+  const subIds: string[] = [];
+  const walk = (pid: string) => { for (const c of all) if (c.parentId === pid) { subIds.push(c.id); walk(c.id); } };
+  walk(root.id);
+  const res: CascadeResult = { collections: 0, items: 0, skipped: 0 };
+  const via = { cascadeFrom: root.id };
+  for (const c of all.filter((x) => subIds.includes(x.id))) {
+    const d = cascadeDecision(ctx, c);
+    if (d === "skip") res.skipped++;
+    if (d !== "change") continue;
+    await tx.update(collections).set({ visibility: "inherit", updatedAt: new Date() }).where(eq(collections.id, c.id));
+    await audit(tx, req, { workspaceId: ctx.workspaceId, actorId: ctx.userId, action: "collection.visibility_changed", targetType: "collection", targetId: c.id, before: { visibility: c.visibility }, after: { visibility: "inherit", ...via } });
+    res.collections++;
+  }
+  const rows = await tx.select().from(items).where(and(eq(items.workspaceId, ctx.workspaceId), inArray(items.collectionId, [root.id, ...subIds]), isNull(items.deletedAt)));
+  for (const it of rows) {
+    const d = cascadeDecision(ctx, it);
+    if (d === "skip") res.skipped++;
+    if (d !== "change") continue;
+    await tx.update(items).set({ visibility: "inherit", updatedAt: new Date() }).where(eq(items.id, it.id));
+    await audit(tx, req, { workspaceId: ctx.workspaceId, actorId: ctx.userId, action: "item.visibility_changed", targetType: "item", targetId: it.id, before: { visibility: it.visibility, effective: it.effectiveVisibility }, after: { visibility: "inherit", ...via } });
+    res.items++;
+  }
+  return res;
+}
+
 export async function updateCollection(
   ctx: Ctx, id: string,
-  patch: { name?: string; description?: string | null; icon?: string | null; visibility?: Setting; parentId?: string | null },
+  patch: { name?: string; description?: string | null; icon?: string | null; visibility?: Setting; parentId?: string | null; applyToChildren?: boolean },
   req: Request | null,
-) {
-  await db().transaction(async (tx) => {
+): Promise<{ cascade?: CascadeResult }> {
+  return db().transaction(async (tx) => {
     const c = await loadCollection(tx, ctx, id);
     if (!canManage(ctx, c)) throw new AppError(403, "forbidden");
     const wsDefault = await workspaceDefault(tx, ctx.workspaceId);
@@ -148,6 +182,8 @@ export async function updateCollection(
       ...(patch.icon !== undefined && { icon: patch.icon }),
       visibility, updatedAt: new Date(),
     }).where(eq(collections.id, c.id));
+    // สิทธิ์ถูกตรวจแล้วด้านบน (canManage ของ Collection นี้) · ลูกหลานตรวจทีละชิ้นใน cascadeInherit
+    const cascade = patch.applyToChildren ? await cascadeInherit(tx, ctx, c, req) : undefined;
     await recomputeSubtree(tx, c.id, wsDefault);
 
     if (visibility !== c.visibility) {
@@ -159,6 +195,7 @@ export async function updateCollection(
     if (patch.name !== undefined && patch.name !== c.name) {
       await audit(tx, req, { workspaceId: ctx.workspaceId, actorId: ctx.userId, action: "collection.renamed", targetType: "collection", targetId: c.id, before: { name: c.name }, after: { name: patch.name } });
     }
+    return { cascade };
   });
 }
 

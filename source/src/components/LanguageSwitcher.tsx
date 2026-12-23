@@ -55,11 +55,11 @@ export function LanguageSwitcher() {
 
   return (
     <div className="flex flex-col items-end gap-0.5">
-      <div role="group" aria-label={t("lang.label")} className="inline-flex gap-0.5">
+      <div role="group" aria-label={t("lang.label")} className="inline-flex gap-0.5 rounded-full bg-surface p-0.5">
         {LOCALES.map((l) => (
           <button key={l} type="button" onClick={() => choose(l)} disabled={busy} aria-pressed={l === current} lang={l}
             title={t(`lang.${l}`)} aria-label={t(`lang.${l}`)}
-            className={`flex items-center rounded border p-[3px] ${l === current ? "border-accent bg-accent-soft" : "border-transparent opacity-55 hover:bg-surface-hover hover:opacity-100"}`}>
+            className={`flex h-7 w-8 items-center justify-center rounded-full ${l === current ? "bg-card shadow-[var(--shadow-pop)]" : "opacity-55 hover:opacity-100"}`}>
             <Flag locale={l} />
           </button>
         ))}

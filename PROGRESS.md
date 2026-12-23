@@ -1,4 +1,6 @@
-# PROGRESS — Dev Inventory (สัปดาห์ 4 + D22 เมื่อ 2026-11-05 · สัปดาห์ 5–7 เมื่อ 2026-11-06)
+# PROGRESS — Dev Inventory (สัปดาห์ 4 + D22 เมื่อ 2026-11-05 · สัปดาห์ 5–8 เมื่อ 2026-11-06 · i18n/ธีม เมื่อ 2026-11-13 · ทบทวนเอกสาร 2026-11-23 · ออกแบบหน้าจอใหม่ v2.0 2026-12-21 · สิทธิ์ลงชั้นย่อย/ไอคอน/แผนภาพ 2026-12-23)
+
+> **สถานะปัจจุบัน (2026-12-21):** โค้ดเฟส 1 ครบตามแผน 8 สัปดาห์ + สองภาษา th/en และธีม light/dark + **หน้าตาใหม่ ui-design v2.0** (ตาม `DESIGN-meta.md`, ยังไม่ commit) · ไม่มี blocker · ที่เหลือคือของที่ "ยังไม่เคยรันของจริง" (deploy เซิร์ฟเวอร์จริง, restic รอบแรก) + Playwright + PR ของ Dependabot — ดู Next Steps
 
 > **อัปเดตล่าสุด (D22):** ผู้ใช้ตัดสินให้รายการทุกชิ้นเป็น "Note" ชนิดเดียว เนื้อหาเป็น Markdown ทั้งหมด และเลือก "ป้าย" note/snippet/script/link ได้หลายป้าย ส่วน Snippet/Script แบบหลายไฟล์, ฟอร์ม Script และช่อง URL ที่ทำในสัปดาห์ 4 **ถูกถอดออกแล้ว** (ข้อมูลเดิมแปลงเป็น Markdown) — ส่วนด้านล่างที่พูดถึง code block / script_meta เป็นประวัติก่อน D22
 
@@ -91,6 +93,56 @@ Session นี้ทำ **สัปดาห์ 4 ตามแผน design.md �
 - ตรวจ docker compose + Caddy จริงด้วย stack ชั่วคราว (ลบทิ้งแล้ว): HTTPS/HSTS/CSP/cookie Secure, matrix 690/690 ผ่าน Caddy, อัปโหลด 40 MB ได้ และ 51 MB = 413, purge, restore-test; Caddy เขียนทับ X-Forwarded-For
 - เอกสาร: DoD §16.4 ติ๊กแล้ว (เหลือ backup ส่วน restic), runbook §0 ติดตั้งครั้งแรก, CLAUDE.md, run.txt
 
+### หลังสัปดาห์ 8 — UI, สองภาษา, ธีม (2026-11-09 ถึง 2026-11-13)
+
+- `5d6f745` (11-09): เมนู Admin ชัดขึ้น (หัวข้อไม่ใช่ลิงก์ + เยื้อง), แก้ dialog ดึงโฟกัสทุกครั้งที่ re-render (พิมพ์แล้วโฟกัสกระโดดไปปุ่มปิด), dialog ย้ายรายการใช้ combobox ค้นหาตาม path เต็มของ Collection, เรียง sidebar ใหม่ (หน้าแรก · ของฉัน · Inbox · Collections แล้วค่อย ค้นหา/ถังขยะ/Admin)
+- `9672702` (11-11): compose ตรึง `FILES_DIR` ไปที่ volume `files` — ค่า dev `./data/files` ใน `.env` ทำให้ไฟล์แนบไปอยู่ใน container และหายเมื่อ rebuild
+- `9bbf439` (11-13): **สองภาษา th/en** (migration 0005 `users.locale`, `PUT /api/v1/me/locale`, ข้อความทั้งหมดใน `src/lib/i18n/messages.ts`, เทสต์บังคับว่า en ไม่มีตัวอักษรไทย) · **ธีม dark/light** (migration 0006 `users.theme`, `PUT /api/v1/me/theme`, สีทั้งหมดเป็น token รวมสีโค้ด `--syn-*`) · ปุ่มธง/ธีมใต้ "ออกจากระบบ" และมุมขวาบนของหน้า login · unit test เพิ่มเป็น 135 เคส
+- stack Docker แบบ production รันอยู่บนเครื่องผู้ใช้ที่ https://localhost (วิธีเปิดหลังรีสตาร์ตอยู่ใน `me_run.txt`)
+- 2026-11-23: ทบทวนเอกสาร — `docs/design.md` v1.5 (ติ๊ก §19.8 ตามที่ทำจริง, i18n ทำเองไม่ใช้ next-intl, light mode), `docs/ui-design.md` v1.5 (ชุดสี light ใน §3.1, §9 i18n)
+
+### ตรวจทวน phase 1 + ทดสอบรอบใหม่ (2026-11-23)
+
+- รันทุกชุดบน **Postgres ชั่วคราวแยก** (container `di-test-db` พอร์ต 5434, ลบทิ้งแล้ว) ไม่แตะ stack จริงที่ https://localhost · เซิร์ฟเวอร์ `next start` ต่อด้วย role `inventory_app` แบบ CI
+- ผล: typecheck ✓ · unit 135/135 · build ✓ (ทุกหน้า dynamic) · `npm audit` เหลือแค่ postcss ใน Next (ยอมรับไว้แล้ว) · matrix 690/690 · e2e-items 267/267 · e2e-auth **97/97** (+7 เคสใหม่) · restore-test ผ่าน
+- เดินหน้าจอในเบราว์เซอร์: login ผิด/ถูก → บังคับเปลี่ยนรหัส → สร้าง Collection/Note ไทย + code fence + tag → ค้นไทย (Ctrl+K + หน้าเต็ม + facet) → เชิญ → รับคำเชิญ → member ดูได้แต่แก้ไม่ได้ / Admin = 404 → สลับ en + light → Admin (ผู้ใช้, รายการส่วนตัว, audit, ตั้งค่า) → ถังขยะ
+- **แก้บั๊กที่เจอ:** (1) ไม่มีการบันทึก `auth.login_failed` / `auth.logout` ตาม design §11 → บันทึกแล้ว (login ผิดผูกกับบัญชีที่ถูกพยายามเข้า, อีเมลที่ไม่มีในระบบไม่บันทึก, ไม่มีรหัสผ่าน) · (2) หน้า 404 เป็นของ Next ภาษาอังกฤษ → `src/app/not-found.tsx` ข้อความเดียว "ไม่พบรายการ หรือคุณไม่มีสิทธิ์เข้าถึง" + กลับหน้าแรก, และ `src/app/(app)/error.tsx` แถบ error + "ลองใหม่" (ui-design §1.1) · (3) "เปิดล่าสุด" ใน Ctrl+K ไม่ได้ตรวจสิทธิ์ซ้ำ → ตรวจกับ API ทุกครั้งที่เปิด ตัดรายการที่ได้ 404 ออก
+- **stack Docker บนเครื่องยังเป็นโค้ดเก่า** จนกว่าจะ `docker compose up -d --build app`
+
+### ออกแบบหน้าจอใหม่ ui-design v2.0 (2026-12-21)
+
+- ตามไฟล์อ้างอิง `DESIGN-meta.md` ที่ผู้ใช้ให้มา ผู้ใช้เลือก: **light เป็นค่าเริ่มต้น + dark ที่ดัดแปลง**, **ปุ่มหลักสีโคบอลต์**, **ทำทั้งแอป**
+- `globals.css`: token ชุดใหม่ (light `:root`, dark `[data-theme="dark"]`) + component classes (`.btn*`, `.input`, `.card*`, `.chip*`, `.option*`, `.badge`, `.search-pill`, `.page-title`, `.section-title`) · แยก `--accent` (พื้นปุ่ม) กับ `--accent-text`/`text-link` (ตัวอักษร) · คอนทราสต์คำนวณแล้ว ≥ 4.5:1 ทุกระดับ (ยกเว้น faint บน surface — ห้ามใช้)
+- ไล่เปลี่ยน 36 ไฟล์ (สคริปต์แทนที่สตริงแบบตรงตัว + แก้มือ): AppShell (header 64 sticky, ช่องค้นหาแคปซูล, โลโก้วงกลม, เมนูแคปซูล), AuthCard, ui.tsx (Button/Field/Alert/Dialog), ItemRow (ลิสต์ในการ์ดเดียว), ค้นหา (แท็บ/facet แคปซูลสีหมึก), ตัวเลือกแบบการ์ด (สิทธิ์, ป้าย, ตั้งค่า, โอนเจ้าของ), tag/kind/kbd, dialog/palette
+- `DEFAULT_THEME = "light"` + migration **`0007_theme_light_default.sql`** (default ของ `users.theme` = light และเปลี่ยนผู้ใช้เดิมทุกคนเป็น light ครั้งเดียว — สลับกลับได้จากปุ่มธีม) · โหลดฟอนต์ไทยน้ำหนัก 700 เพิ่ม
+- ตรวจ: typecheck ✓ · unit 135/135 · build ✓ (ไม่มีหน้า static) · เดินในเบราว์เซอร์ทั้ง light/dark บน DB ชั่วคราว (login, หน้าแรก, รายละเอียด + code, ค้นหา, Editor, dialog สิทธิ์, Ctrl+K, ถังขยะ, Admin ผู้ใช้/ตั้งค่า) · ไม่ได้รัน e2e ใหม่ (ไม่ได้แตะ API/สิทธิ์ — เปลี่ยนแค่ class/CSS + default ธีม)
+- เอกสาร: ui-design.md v2.0 (§2–§5), CLAUDE.md หัวข้อ "ธีมสี / หน้าตา" · mockup canvas เดิมเป็นหน้าตาก่อน v2.0
+- **stack Docker บนเครื่อง** ยังเป็นหน้าตาเก่า: `docker compose up -d --build` (service `migrate` รัน 0007 ให้เอง) จึงจะเห็นหน้าตาใหม่
+
+### หลัง v2.0 — ไอคอนสิทธิ์, เปลี่ยนสิทธิ์ลงชั้นย่อย, sidebar อัปเดต, แผนภาพ (2026-12-21 ถึง 12-23)
+
+> **งานทั้งหมดตั้งแต่ commit `9bbf439` ยังไม่ได้ commit** (phase-1 fixes, redesign v2.0, งานในหัวข้อนี้ — 62 ไฟล์แก้ + ไฟล์ใหม่) · รอผู้ใช้สั่ง commit · **อย่ารวม** `AGENTS.md`, `me_run.txt` (ไม่ใช่ของ Claude) — `DESIGN-meta.md` เป็นไฟล์อ้างอิงของผู้ใช้ ถามก่อนว่าจะ commit ไหม
+
+- **`.env` ของผู้ใช้ตั้งเป็นโหมด dev แล้ว**: `APP_BASE_URL=http://localhost:3100`, `DATABASE_URL=…@localhost:5433/…` (มีคอมเมนต์บอกวิธีสลับกลับเป็น Docker: `https://localhost` + `db:5432` — service `migrate` ของ compose อ่าน `DATABASE_URL` จาก `.env` จึงต้องสลับก่อน `docker compose up`) · ผู้ใช้รีเซ็ตรหัส Admin ด้วย `npm run user:reset-password` แล้ว · เปิดเว็บที่ http://localhost:3100 (dev server ผ่าน `.claude/launch.json` "dev-inventory")
+- **ไอคอนระดับสิทธิ์** `src/components/VisIcon.tsx`: `VisIcon` (SVG กุญแจ=ส่วนตัว / ตา=ทีมดูได้ / ดินสอ=ทีมแก้ได้ / ลูกศร=ตาม Collection, สีจาก `--vis-*`) และ `VisTile` (ไทล์พื้นอ่อน + อีโมจิของ Collection) ใช้ใน CollectionTree, VisibilityBadge, PermissionDialog, SettingsClient · ลบ `VIS_ICON` (อีโมจิ) ออกจาก `visibility-labels.ts` · ผู้ใช้ลองแบบ bullet ตามระดับแล้ว **ขอกลับเป็นไทล์แบบเดิม** (ห้ามเปลี่ยนเป็น bullet อีก)
+- **เปลี่ยนสิทธิ์ Collection แบบ "ใช้กับชั้นย่อยด้วย" (เลือกได้)** — design §4.4 ข้อ 8:
+  - permission engine: `cascadeDecision(ctx, r)` → `change | unchanged | skip | hidden` (+ unit test 4 เคส → รวม **139**)
+  - `src/lib/collections.ts`: `updateCollection(..., { applyToChildren })` → `cascadeInherit` ตั้ง Collection ย่อยทุกชั้น + รายการข้างในเป็น `inherit` เฉพาะที่ผู้ทำ `canManage` (ข้ามของที่จัดการไม่ได้และนับใน `skipped`; ของที่มองไม่เห็น เช่น รายการส่วนตัวคนอื่น ไม่แตะไม่นับ แม้เป็น Admin) ใน transaction เดียวกับ `recomputeSubtree` + audit ทีละชิ้นพร้อม `cascadeFrom`
+  - API `PATCH /collections/:id` รับ `applyToChildren` คืน `cascade: {collections, items, skipped}`
+  - UI: checkbox ใน `PermissionDialog` (prop `cascade`), dialog สรุปผลใน `CollectionActions` · i18n `coll.applyChildren*`, `coll.cascade*` ทั้ง th/en · `Dialog` ใน `ui.tsx` เลื่อนได้เมื่อสูงเกินจอ
+  - ทดสอบ: **`npm run e2e:cascade`** (`scripts/e2e-cascade.ts`, 19/19 บน Postgres ชั่วคราว, เพิ่มใน CI แล้ว) · ตรวจ dialog ในเบราว์เซอร์ด้วยหน้าชั่วคราว (ลบแล้ว) — **ยังไม่ได้กดจริงบนหน้า Collection ด้วยบัญชีผู้ใช้**
+- **บั๊ก: สร้าง Collection แล้ว sidebar ไม่อัปเดต** — สาเหตุ `router.push(); router.refresh()` ติดกันทำให้ refresh ถูกทิ้ง · แก้ด้วย `src/lib/nav-refresh.ts` (`pushFresh(router, url)`; `AppShell` เรียก `refreshIfPending` เมื่อ pathname เปลี่ยน) ใช้ใน CollectionDialog, CollectionActions (ลบ), ItemActions (ลบ), RestoreButton, ItemEditor · ตรวจในเบราว์เซอร์บนเซิร์ฟเวอร์ทดสอบแยก (พอร์ต 3200 + DB ชั่วคราว ลบแล้ว): สร้าง Collection และ Collection ย่อยขึ้น sidebar ทันที · ปุ่มลบ/กู้/บันทึกยังไม่ได้กดทดสอบ
+- **แผนภาพ flow ของระบบ** `docs/diagrams/system-flow.html` + `.png` (2560×1440): เบราว์เซอร์ → Caddy → หน้าเว็บ/REST API → Permission engine → PostgreSQL, ไฟล์แนบ, งาน purge/backup · ทำด้วย skill diagram-design (ธีมของแอป, IBM Plex Sans Thai) · export PNG ด้วย Edge headless (เครื่องไม่มี Playwright)
+- ตรวจรวม: typecheck ✓ · unit 139/139 · (build และ e2e ทุกชุดรันผ่านแล้ววันเดียวกัน ดูหัวข้อถัดไป) — build ชนกับ dev server ที่ใช้ `.next` เดียวกัน ต้องปิด dev ก่อน หรือ build ในสำเนาโฟลเดอร์
+
+### ปรับ sidebar ให้ใช้ง่ายขึ้น ชุดที่ 1 (2026-12-23)
+
+- sidebar ติดหน้าจอ เลื่อนเฉพาะ Collection tree · tree พับ/กางได้และจำสถานะ · เน้น Collection/Inbox ของรายการที่เปิดอยู่ · ไอคอนเมนูหลัก · ถังขยะ + ผู้ดูแลระบบ (พับได้) ติดด้านล่าง · ตัดเมนู "ค้นหา" ออก แล้วเพิ่มทางเข้าหน้า `/search` ใน Ctrl+K
+- ไฟล์ใหม่: `src/lib/nav-tree.ts` (+ `tests/nav-tree.test.ts`), `src/components/ActiveLocation.tsx`, `src/components/NavIcon.tsx` · ไม่แตะ API/สิทธิ์/DB
+- ตรวจในเบราว์เซอร์บน DB ชั่วคราว (ลบแล้ว) ด้วย Collection 22 อัน 3 ชั้น
+- **ทดสอบครบทุกชุดกับโค้ดล่าสุดทั้งหมด (2026-12-23):** build ✓ · matrix 690/690 · items 267/267 · auth 97/97 · cascade 19/19 · unit 144/144 · restore-test ✓ — รันในสำเนาโฟลเดอร์ + Postgres ชั่วคราว (ลบแล้ว) แยก DB/เซิร์ฟเวอร์ต่อชุดจึงรันพร้อมกันได้ (< 1 นาที)
+- **ชุดที่ 2 ยังไม่ทำ:** เปลี่ยนชื่อ Inbox เป็น "ยังไม่จัดหมวด", ปุ่มเปิด/ปิดเมนูบนจอแคบ
+
 ## Decision ที่ตกลงกันแล้ว (Key Decisions)
 
 - **D22: รายการทุกชิ้นเป็น Note + ป้าย kinds หลายป้าย** — ผู้ใช้ต้องการลดความซับซ้อน ให้ใส่ทุกอย่างในเนื้อหาเอง · ไฟล์แนบ (สัปดาห์ 5) อยู่ใต้ Note ไม่มีประเภท File
@@ -108,16 +160,27 @@ Session นี้ทำ **สัปดาห์ 4 ตามแผน design.md �
 - **Download ทำฝั่ง client ด้วย Blob** — ไม่ต้องเพิ่ม endpoint
 - **ทดสอบโดยไม่ใช้รหัส admin ของผู้ใช้**: สร้าง workspace + ผู้ใช้ทดสอบแยกใน dev DB (ผู้ใช้ตกลงให้รัน e2e เอง)
 - **dev server รันพอร์ต 3100** เพราะพอร์ต 3000 ถูกบริการอื่น (Gotenberg) ใช้อยู่
+- **i18n ทำเอง** (`src/lib/i18n`) แทน `next-intl` ตามที่ design เดิมเขียน — พจนานุกรม TypeScript ตรวจ key ครบด้วย typecheck ไม่ต้องพึ่ง library
+- **light mode ทำตามคำขอผู้ใช้** (เดิมเลื่อนไปหลังเฟส 1) — ~~dark ยังเป็นค่าเริ่มต้น~~ ตั้งแต่ v2.0 (2026-12-21) light เป็นค่าเริ่มต้น
+- **เปลี่ยนสิทธิ์ลงชั้นย่อย = ตั้งเป็น `inherit`** (ไม่ใช่คัดลอกค่าเดียวกันลงไป) ชั้นย่อยจึงเปลี่ยนตามแม่ต่อไป · ค่าเริ่มต้น = ไม่ติ๊ก · เปลี่ยนเฉพาะสิ่งที่ผู้ทำจัดการได้ ของที่มองไม่เห็นไม่แตะไม่นับ
+- **ไอคอน Collection ใน sidebar = ไทล์ `VisTile`** (ผู้ใช้เลือกกลับมาแบบเดิมหลังลอง bullet)
+- **หน้าตา v2.0 ตาม `DESIGN-meta.md`** (ผู้ใช้เลือก light default + dark, ปุ่มโคบอลต์, ทั้งแอป) — ไม่ใช้ชื่อ/โลโก้/ฟอนต์ของเจ้าของต้นฉบับ ใช้ IBM Plex Sans Thai ต่อ, ไม่ใช้ letter-spacing ติดลบกับไทย
 
 ## สิ่งที่ยังค้างอยู่ / ปัญหาที่เจอ (Open Issues / Blockers)
 
 - ไม่มี blocker
 - repo GitHub **`patomp3/DevInventory` เป็น public** — ระวังอย่า commit ข้อมูลลับ (`.env`, dump, cookie jar); `Claude outputs/` ถูก ignore
 - (แก้แล้วในสัปดาห์ 8) CSP แบบ strict ยังไม่ได้ใส่: Shiki ใช้ `style` inline และ CodeMirror inject `<style>` → ตอนใส่ CSP ต้องอนุญาต `style-src 'unsafe-inline'` หรือใช้ `EditorView.cspNonce`/class
-- ยังไม่มี "กำลังแก้ไขโดย …" (heartbeat) ตาม design §10.2; purge ไฟล์แนบจริงจากดิสก์ยังไม่มี (ทำพร้อมถังขยะ สัปดาห์ 7)
+- ยังไม่มี "กำลังแก้ไขโดย …" (heartbeat) ตาม design §10.2 (best-effort) · (แก้แล้วสัปดาห์ 7) purge ไฟล์แนบจริงจากดิสก์
 - ข้อมูลทดสอบค้างใน dev DB: workspace "W4 test" (3 ผู้ใช้) และ workspace `e2e-*` หลายชุด — ลบไม่ได้ง่ายเพราะ `audit_logs` เป็น append-only (FK) ถ้าต้องการสะอาดให้ `docker compose … down -v` แล้ว migrate/seed ใหม่
 - หน้า Login/Admin/Collection ของสัปดาห์ 2–3 ยังไม่ได้ไล่ตรวจด้วยตาเทียบ ui-design
-- ข้อจำกัดเครื่อง Windows: Git Bash ทำ argv ภาษาไทยเพี้ยน และ Python อ่าน stdin ไม่ใช่ UTF-8 (แก้ใน e2e-items.sh แล้ว; e2e-auth.sh ยังไม่ได้ปรับ `PY`/อีเมล)
+- ข้อจำกัดเครื่อง Windows: Git Bash ทำ argv ภาษาไทยเพี้ยน และ Python อ่าน stdin ไม่ใช่ UTF-8 (แก้ใน e2e-items.sh แล้ว; e2e-auth.sh เขียนใหม่ในสัปดาห์ 8 แล้ว)
+- **ยังไม่เคยรันของจริง:** restic (DoD §16.4 ข้อ backup ยังไม่ติ๊ก) และ deploy บนเซิร์ฟเวอร์จริงที่มีโดเมน HTTPS
+- PR ของ Dependabot ค้าง 8 ตัว (ณ 2026-11-23): #1 #2 actions/checkout, setup-node → v7 · #9 minor/patch 3 ตัว · #4 @types/node 26 · #5 vitest 5 · #7 TypeScript 7 · #10 Next 16 (แก้ postcss advisory) · #11 node 26-alpine — ตัวใหญ่ (Next/TS/Vitest/Node) ต้องทำทีละตัวและรันชุดทดสอบครบก่อน merge
+- ช่องว่างฟีเจอร์ที่รู้อยู่: dialog ย้ายยังไม่แยกกรณี "สิทธิ์เปิดกว้างขึ้น" (§4.4.4) · ลบหลายรายการ/ล้างถังขยะทั้งหมดยังไม่มี · ลบ Collection ยังต้องว่างก่อน (design §10.3 บอกให้ soft delete รายการข้างในไปด้วย) · ยังไม่มี `/me`, `/auth/methods` (§19.8) · ไม่มี loading skeleton (`loading.tsx`) · "กำลังแก้ไขโดย…" (§10.2 best-effort)
+- ชื่อ action ใน audit ไม่ตรงเอกสาร: โค้ดใช้ `invite.created/accepted/revoked`, `user.password_changed` ส่วน design §11 เขียน `user.invited/invite_accepted/invite_revoked` และโค้ดมี action ที่เอกสารไม่ได้ระบุ (`collection.*`, `attachment.*`, `item.created`, `item.version_restored`) — ยังไม่ได้แก้เอกสาร รอผู้ใช้ตัดสิน
+- UX เล็ก: หน้า Admin › ผู้ใช้ แสดงปุ่ม "เปลี่ยนบทบาท/รีเซ็ตรหัสผ่าน" ที่แถวของตัวเอง (server กันลดบทบาทตัวเองแล้ว)
+- `AGENTS.md` (สำเนา CLAUDE.md สำหรับ Codex) และ `me_run.txt` ยังไม่ได้ commit — `me_run.txt` เป็นโน้ตส่วนตัววิธีรันหลังรีสตาร์ต
 
 ## Next Steps
 
@@ -125,11 +188,21 @@ Session นี้ทำ **สัปดาห์ 4 ตามแผน design.md �
 
 1. (เสร็จ 2026-11-06) ต่อโฟลเดอร์เข้ากับ git `https://github.com/patomp3/DevInventory` (branch `main`) และ push งานสัปดาห์ 4 + D22
 2. (เสร็จ 2026-11-06) สัปดาห์ 5: ไฟล์แนบ, History + กู้เวอร์ชัน, dialog 409
-3. ปรับ `scripts/e2e-auth.sh` ให้รับ `ADMIN_EMAIL`/`PY` แบบเดียวกับ e2e-items.sh แล้วรันบน workspace ทดสอบ
+3. (เสร็จ สัปดาห์ 8) `scripts/e2e-auth.sh` เขียนใหม่ให้รับตัวแปร env และตัดสินผ่าน/ไม่ผ่าน — 90/90
 4. ไล่ตรวจหน้าจอสัปดาห์ 2–3 ในเบราว์เซอร์เทียบ ui-design
 2b. (เสร็จ 2026-11-06) สัปดาห์ 7 และ 8 — งานที่เหลือดูข้อ 7 ด้านล่าง
 6. (เสร็จ สัปดาห์ 8) CSP strict ใส่แล้ว โดยอนุญาต `style-src 'unsafe-inline'` สำหรับ Shiki/CodeMirror
-7. **เหลือ:** รัน `backup.sh` + restic รอบแรกบนเซิร์ฟเวอร์จริง (ต้องติดตั้ง restic), deploy จริงตาม runbook §0, Playwright (ต้องดาวน์โหลดเบราว์เซอร์ — รออนุมัติ), อัปเกรด Next 16 (postcss advisory; Dependabot เปิด PR ไว้แล้ว ต้องตรวจก่อน merge)
+7. (แทนด้วยรายการด้านล่าง)
+
+**ลำดับงานที่เหลือ (ณ 2026-12-23):**
+0. **ปิดงานชุดล่าสุดก่อน:** (ก) (เสร็จ 2026-12-23) build + e2e ทุกชุดผ่าน · (ข) ทดสอบด้วยมือ: ติ๊ก "ใช้กับชั้นย่อย" บน Collection จริง, ลบ Collection/รายการ, กู้เวอร์ชัน, บันทึก Editor → sidebar อัปเดต · (ค) เขียน dialog ใหม่ใน `docs/ui-design.md` §7.6 (checkbox + dialog สรุป) · (ง) ถามผู้ใช้แล้ว commit (ไม่รวม `AGENTS.md`/`me_run.txt`) · (จ) `docker compose up -d --build` เพื่อให้ stack Docker เป็นโค้ดใหม่ (สลับ `.env` เป็นค่า Docker ก่อน)
+1. Deploy เซิร์ฟเวอร์จริงตาม `docs/runbook.md` §0 — โดเมนจริง + HTTPS, ห้ามเปิดพอร์ต service `app` ออกนอก compose
+2. ติดตั้ง restic แล้วรัน `backup.sh` รอบแรก + ทดสอบกู้ตาม runbook §2.3 → ติ๊ก DoD §16.4
+3. PR ของ Dependabot: merge ตัวเล็ก (#1 #2 #9) ก่อน แล้วทำ Next 16 / TypeScript 7 / Vitest 5 / Node 26 ทีละตัวเป็นงานแยก
+4. Playwright สำหรับ flow §16.3 (ต้องดาวน์โหลดเบราว์เซอร์ — รออนุมัติ)
+5. ไล่ตรวจหน้า Login/Admin/Collection (สัปดาห์ 2–3) ในเบราว์เซอร์เทียบ ui-design ทั้งสองธีม/สองภาษา
+6. ช่องว่างฟีเจอร์ (ดู Open Issues) และของเตรียมเฟส 2 ใน design §19.8 (`/auth/methods`, จุดสร้าง session กลางที่ตรวจ `login_methods`)
+7. ตัดสินใจว่าจะ commit หรือ ignore `AGENTS.md` / `me_run.txt`
 
 ## Context สำคัญอื่นๆ (Notes)
 

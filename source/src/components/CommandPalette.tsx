@@ -28,7 +28,7 @@ export function RecentTracker({ userKey, id, title }: { userKey: string; id: str
   return null;
 }
 
-const row = "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-sm text-text-2 aria-selected:bg-accent-soft aria-selected:text-accent";
+const row = "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-sm text-text-2 aria-selected:bg-accent-soft aria-selected:text-link";
 
 /** ปุ่มค้นหาที่แถบบน + palette Ctrl/⌘+K (design §8.6, ui-design `CommandPalette`) */
 export function SearchButton({ userKey }: { userKey: string }) {
@@ -50,7 +50,29 @@ export function SearchButton({ userKey }: { userKey: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  useEffect(() => { if (open) { setRecent(readRecent(userKey)); } else { setQ(""); setHits([]); } }, [open, userKey]);
+  // รายการล่าสุดมาจาก localStorage จึงต้องตรวจสิทธิ์อีกชั้นก่อนแสดง (ui-design §1.1): ขอแต่ละรายการจาก API
+  // ที่ไม่เห็นแล้ว/ถูกลบ (404) ถูกตัดออกและเขียนกลับ ชื่อใช้ค่าปัจจุบันจาก server
+  useEffect(() => {
+    if (!open) { setQ(""); setHits([]); return; }
+    const saved = readRecent(userKey);
+    setRecent([]);
+    if (saved.length === 0) return;
+    let live = true;
+    Promise.all(saved.map(async (r): Promise<Recent | null> => {
+      try {
+        const res = await fetch(`/api/v1/items/${encodeURIComponent(r.id)}`, { cache: "no-store" });
+        if (!res.ok) return res.status === 404 ? null : r; // เครือข่าย/เซิร์ฟเวอร์ผิดปกติ: คงไว้ ไม่ลบทิ้ง
+        const d = (await res.json()) as { item?: { title?: string } };
+        return { id: r.id, title: d.item?.title ?? r.title };
+      } catch { return r; }
+    })).then((rows) => {
+      if (!live) return;
+      const ok = rows.filter((x): x is Recent => x !== null);
+      setRecent(ok);
+      try { localStorage.setItem(recentKey(userKey), JSON.stringify(ok)); } catch { /* ไม่มี localStorage: ข้าม */ }
+    });
+    return () => { live = false; };
+  }, [open, userKey]);
 
   // debounce 150 ms ตามสเปก
   useEffect(() => {
@@ -81,13 +103,13 @@ export function SearchButton({ userKey }: { userKey: string }) {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={t("palette.buttonLabel")}
-        className="flex min-h-10 items-center gap-3 rounded-lg border border-line bg-code px-3 text-sm text-muted hover:bg-surface-hover">
+        className="search-pill min-w-[280px]">
         <span>{t("palette.button")}</span>
-        <kbd className="rounded border border-[var(--border-strong)] px-1.5 font-mono text-[11px] text-text-2">Ctrl K</kbd>
+        <kbd className="kbd">Ctrl K</kbd>
       </button>
       <Command.Dialog open={open} onOpenChange={setOpen} label={t("palette.label")} shouldFilter={false} value={sel} onValueChange={setSel}
-        overlayClassName="fixed inset-0 z-50 bg-black/60"
-        contentClassName="fixed left-1/2 top-[12vh] z-50 w-[min(640px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-[14px] border border-line bg-sidebar shadow-[0_24px_60px_rgba(0,0,0,.55)]"
+        overlayClassName="fixed inset-0 z-50 bg-[var(--overlay)]"
+        contentClassName="fixed left-1/2 top-[12vh] z-50 w-[min(640px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-3xl border border-line bg-sidebar shadow-[var(--shadow-dialog)]"
         onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && q.trim()) { e.preventDefault(); full(); } }}>
         <Command.Input value={q} onValueChange={setQ} placeholder={t("palette.placeholder")} autoFocus
           className="w-full border-b border-line bg-transparent px-4 py-4 text-base text-text outline-none placeholder:text-faint" />
@@ -98,7 +120,7 @@ export function SearchButton({ userKey }: { userKey: string }) {
                 <Command.Group heading={t("palette.items")} className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-muted">
                   {hits.map((h) => (
                     <Command.Item key={h.id} value={h.id} onSelect={() => go(`/i/${h.id}`)} className={row}>
-                      <span className="flex gap-1">{h.kinds.map((k) => <span key={k} className="rounded-md border border-[var(--border-strong)] px-1.5 font-mono text-[11px] text-text-2">{KIND_LABEL[k].toLowerCase()}</span>)}</span>
+                      <span className="flex gap-1">{h.kinds.map((k) => <span key={k} className="kbd">{KIND_LABEL[k].toLowerCase()}</span>)}</span>
                       <span className="min-w-0 flex-1"><span className="block truncate">{h.title}</span>{h.breadcrumb && <span className="block truncate text-xs text-muted">{h.breadcrumb}</span>}</span>
                       <span aria-hidden className="text-xs text-muted">↵</span>
                     </Command.Item>
@@ -115,6 +137,11 @@ export function SearchButton({ userKey }: { userKey: string }) {
               {recent.map((r) => <Command.Item key={r.id} value={r.id} onSelect={() => go(`/i/${r.id}`)} className={row}><span className="truncate">{r.title}</span></Command.Item>)}
             </Command.Group>
           ) : <p className="px-3 py-4 text-sm text-muted">{t("palette.hint")}</p>}
+          {!q.trim() && (
+            <Command.Item value="__page__" onSelect={() => go("/search")} className={row}>
+              <span aria-hidden>🔎</span><span className="flex-1">{t("palette.advanced")}</span>
+            </Command.Item>
+          )}
         </Command.List>
         <div className="flex gap-4 border-t border-line px-4 py-2 text-xs text-muted">
           <span><kbd className="font-mono">↑↓</kbd> {t("palette.select")}</span><span><kbd className="font-mono">Enter</kbd> {t("palette.open")}</span><span><kbd className="font-mono">Ctrl Enter</kbd> {t("palette.fullResults")}</span><span><kbd className="font-mono">Esc</kbd> {t("common.close")}</span>

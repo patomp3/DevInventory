@@ -39,7 +39,7 @@ export const users = pgTable("users", {
   status: text("status").notNull().default("active"),
   mustChangePassword: boolean("must_change_password").notNull().default(false),
   locale: text("locale").notNull().default("th"), // th | en (migration 0005)
-  theme: text("theme").notNull().default("dark"), // dark | light (migration 0006)
+  theme: text("theme").notNull().default("light"), // light | dark (migration 0006, ค่าเริ่มต้น light ตั้งแต่ 0007)
   lastLoginAt: ts("last_login_at"),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),

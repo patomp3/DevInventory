@@ -49,6 +49,20 @@ export function canTransfer(
   return opts.ownerDisabled && opts.newOwnerId !== ctx.userId;
 }
 
+/**
+ * เปลี่ยนสิทธิ์ Collection แบบ "ใช้กับชั้นย่อยด้วย" (§4.4 ข้อ 8): ลูกหลานแต่ละชิ้นจะถูกตั้งเป็น `inherit`
+ * - change: ผู้ทำจัดการสิ่งนั้นได้ (canManage) และยังไม่ใช่ inherit
+ * - unchanged: จัดการได้แต่เป็น inherit อยู่แล้ว
+ * - skip: มองเห็นแต่จัดการไม่ได้ (ของคนอื่น) — แจ้งจำนวนให้ผู้ทำรู้
+ * - hidden: มองไม่เห็น (เช่น รายการส่วนตัวของคนอื่น) — ไม่แตะ และ **ไม่นับ** เพื่อไม่เปิดเผยว่ามีอยู่
+ */
+export type CascadeAction = "change" | "unchanged" | "skip" | "hidden";
+export function cascadeDecision(ctx: Ctx, r: Resource & { visibility: Setting }): CascadeAction {
+  if (!canView(ctx, r)) return "hidden";
+  if (!canManage(ctx, r)) return "skip";
+  return r.visibility === "inherit" ? "unchanged" : "change";
+}
+
 /** Admin เห็นรายการส่วนตัวในหน้า Admin ได้เฉพาะ metadata */
 export function canViewMetadata(ctx: Ctx, r: Resource): boolean {
   return ctx.role === "admin" && r.workspaceId === ctx.workspaceId;

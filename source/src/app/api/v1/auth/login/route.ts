@@ -37,6 +37,15 @@ export async function POST(req: Request) {
   if (!ok) {
     if (process.env.NODE_ENV !== "production" && !(u && u.status === "active")) console.warn(`[login] ไม่พบผู้ใช้ที่ active สำหรับ ${email} — ลอง npm run doctor`);
     await db().insert(loginAttempts).values({ email, ip });
+    // design §11: auth.login_failed — ผูกกับบัญชีเมื่อมีอีเมลนี้ (Admin ของ workspace เห็น) ไม่เก็บรหัสผ่าน
+    // อีเมลที่ไม่มีในระบบไม่บันทึกที่นี่ (ไม่มี workspace ให้ผูก และ login_attempts เก็บไว้แล้ว)
+    if (u?.workspaceId) {
+      await audit(db(), req, {
+        // actor = บัญชีที่ถูกพยายามเข้า (ให้ Admin กรองตามผู้ใช้ได้) ไม่ได้แปลว่าเจ้าของบัญชีเป็นคนกด
+        workspaceId: u.workspaceId, actorId: u.id, action: "auth.login_failed", targetType: "user", targetId: u.id,
+        after: { method: "password", ...(u.status !== "active" ? { status: u.status } : {}) },
+      });
+    }
     const remaining = Math.max(0, MAX_ATTEMPTS - (n + 1));
     // ข้อความเดียวทุกกรณี ไม่บอกว่าผิดช่องไหนหรือมีอีเมลนี้หรือไม่
     return fail(401, "invalid_credentials", { remaining, locked: remaining === 0 });

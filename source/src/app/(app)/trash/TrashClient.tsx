@@ -45,8 +45,8 @@ export function TrashClient({ rows, days, isAdmin }: { rows: Row[]; days: number
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold">{t("trash.title")}</h1>
-        <p className="mt-1 text-sm text-muted">
+        <h1 className="page-title">{t("trash.title")}</h1>
+        <p className="mt-1.5 text-sm text-muted">
           {t("trash.desc", { days })}
           {isAdmin && ` · ${t("trash.adminNote")}`}
         </p>
@@ -55,9 +55,9 @@ export function TrashClient({ rows, days, isAdmin }: { rows: Row[]; days: number
       {note && <Alert tone="info">{note}</Alert>}
 
       {rows.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line p-10 text-center text-sm text-muted">{t("trash.empty")}</p>
+        <p className="empty-state p-10 text-center text-sm text-muted">{t("trash.empty")}</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-line">
+        <div className="overflow-x-auto card">
           <table className="w-full text-sm">
             <caption className="sr-only">{t("trash.caption")}</caption>
             <thead className="bg-sidebar text-left text-xs text-muted">

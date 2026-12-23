@@ -17,7 +17,7 @@ export function CodePre({ children, "data-language": lang, "data-lines": lines, 
   }
 
   return (
-    <div className="code-view overflow-hidden rounded-xl border border-line bg-code">
+    <div className="code-view overflow-hidden rounded-2xl border border-line bg-code">
       <div className="flex items-center gap-2 border-b border-[var(--border-row)] px-4 py-1.5 text-xs text-muted">
         <span className="font-mono">{lang && lang !== "text" ? lang : t("code.text")}</span>
         {lines && <span>· {t("code.lines", { n: lines })}</span>}

@@ -5,7 +5,7 @@ export function KindChips({ kinds }: { kinds: Kind[] }) {
   return (
     <span className="inline-flex flex-wrap gap-1">
       {kinds.map((k) => (
-        <span key={k} className="rounded-md border border-[var(--border-strong)] px-1.5 py-0.5 font-mono text-[11px] text-text-2">{KIND_LABEL[k].toLowerCase()}</span>
+        <span key={k} className="badge font-mono text-[11px]">{KIND_LABEL[k].toLowerCase()}</span>
       ))}
     </span>
   );

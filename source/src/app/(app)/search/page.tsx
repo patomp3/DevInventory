@@ -32,27 +32,27 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   };
   const pages = Math.ceil(r.total / r.pageSize);
   const activeKind = sp.kind && isKind(sp.kind) ? sp.kind : "";
-  const chip = (on: boolean) => `inline-flex min-h-9 items-center gap-2 rounded-lg border px-3 text-sm ${on ? "border-accent bg-accent-soft text-accent" : "border-line text-text-2 hover:bg-surface-hover"}`;
+  const chip = (on: boolean) => `chip ${on ? "chip-active" : ""}`;
   const kindCount = new Map(r.facets.kinds.map((f) => [f.value, f.count]));
 
   return (
     <div>
       <form action="/search" className="mb-5 flex gap-2" role="search">
         <input name="q" defaultValue={sp.q ?? ""} aria-label={t("search.queryLabel")} placeholder={t("search.placeholder")}
-          className="min-h-11 flex-1 rounded-[10px] border border-line bg-code px-3 text-text placeholder:text-faint" />
+          className="input flex-1 rounded-full px-5" />
         {activeKind && <input type="hidden" name="kind" value={activeKind} />}
-        <button className="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 text-sm font-medium text-on-accent hover:brightness-110">{t("search.button")}</button>
+        <button className="btn btn-primary">{t("search.button")}</button>
       </form>
 
       {empty ? (
-        <div className="rounded-xl border border-dashed border-line p-8 text-center text-sm text-muted">
-          {t("search.emptyPrompt1")} <kbd className="rounded border border-[var(--border-strong)] px-1.5 font-mono text-xs">Ctrl K</kbd> {t("search.emptyPrompt2")}
+        <div className="empty-state p-8 text-center text-sm text-muted">
+          {t("search.emptyPrompt1")} <kbd className="kbd text-xs">Ctrl K</kbd> {t("search.emptyPrompt2")}
         </div>
       ) : (
         <div className="flex flex-wrap gap-8">
           <div className="min-w-0 flex-[999_1_520px]">
-            <h1 className="text-2xl font-semibold">{t("search.found", { n: r.total.toLocaleString(DATE_LOCALE[locale]) })}</h1>
-            <p className="mt-1 text-sm text-muted">
+            <h1 className="page-title">{t("search.found", { n: r.total.toLocaleString(DATE_LOCALE[locale]) })}</h1>
+            <p className="mt-1.5 text-sm text-muted">
               {r.terms.length > 0 ? <>{t("search.allTerms")} {r.terms.map((t) => <code key={t} className="mx-0.5 rounded bg-code px-1 font-mono text-[13px] text-text-2">{t}</code>)}</> : t("search.byFilter")}
               {" "}· {t("search.sortNote")}
             </p>
@@ -61,17 +61,17 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               <Link href={href({ kind: "" })} className={chip(!activeKind)} aria-current={!activeKind ? "true" : undefined}>{t("common.all")}</Link>
               {KINDS.map((k) => (
                 <Link key={k} href={href({ kind: activeKind === k ? "" : k })} className={chip(activeKind === k)} aria-current={activeKind === k ? "true" : undefined}>
-                  {KIND_LABEL[k]} <span className="font-mono text-xs text-muted">{kindCount.get(k) ?? 0}</span>
+                  {KIND_LABEL[k]} <span className="font-mono text-xs font-normal opacity-70">{kindCount.get(k) ?? 0}</span>
                 </Link>
               ))}
             </nav>
 
             {r.hits.length === 0 ? (
-              <div className="mt-6 rounded-xl border border-dashed border-line p-8 text-center">
+              <div className="mt-6 empty-state p-8 text-center">
                 <p className="text-sm text-text-2">{t("search.none", { q: r.terms.join(" ") })}</p>
                 {r.didYouMean.length > 0 && (
                   <p className="mt-3 text-sm text-muted">{t("search.didYouMean")}{" "}
-                    {r.didYouMean.map((d, i) => <span key={d.q}>{i > 0 && " · "}<Link href={href({ q: d.q, kind: "", tag: "", lang: "" })} className="text-accent underline">{d.label}</Link></span>)}
+                    {r.didYouMean.map((d, i) => <span key={d.q}>{i > 0 && " · "}<Link href={href({ q: d.q, kind: "", tag: "", lang: "" })} className="text-link underline">{d.label}</Link></span>)}
                   </p>
                 )}
               </div>
@@ -90,30 +90,30 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
           <aside className="flex-[1_1_260px] space-y-6 lg:max-w-[320px]" aria-label={t("search.filters")}>
             <section aria-labelledby="f-tag">
-              <h2 id="f-tag" className="mb-2 text-[13px] font-semibold text-muted">Tag</h2>
+              <h2 id="f-tag" className="mb-2 px-3 text-xs font-bold uppercase tracking-wide text-muted">Tag</h2>
               {r.facets.tags.length === 0 ? <p className="text-sm text-muted">—</p> : (
                 <ul className="space-y-1">
                   {r.facets.tags.map((t) => (
-                    <li key={t.value}><Link href={href({ tag: sp.tag === t.value ? "" : t.value })} className={`flex min-h-9 items-center justify-between rounded-lg px-3 text-sm ${sp.tag === t.value ? "bg-accent-soft text-accent" : "text-text-2 hover:bg-surface-hover"}`}>#{t.label}<span className="font-mono text-xs text-muted">{t.count}</span></Link></li>
+                    <li key={t.value}><Link href={href({ tag: sp.tag === t.value ? "" : t.value })} className={`flex min-h-9 items-center justify-between rounded-full px-3 text-sm ${sp.tag === t.value ? "bg-ink font-semibold text-on-ink" : "text-text-2 hover:bg-surface"}`}>#{t.label}<span className="font-mono text-xs text-muted">{t.count}</span></Link></li>
                   ))}
                 </ul>
               )}
             </section>
             <section aria-labelledby="f-lang">
-              <h2 id="f-lang" className="mb-2 text-[13px] font-semibold text-muted">{t("search.langBlock")}</h2>
+              <h2 id="f-lang" className="mb-2 px-3 text-xs font-bold uppercase tracking-wide text-muted">{t("search.langBlock")}</h2>
               {r.facets.langs.length === 0 ? <p className="text-sm text-muted">—</p> : (
                 <ul className="space-y-1">
                   {r.facets.langs.map((l) => (
-                    <li key={l.value}><Link href={href({ lang: sp.lang === l.value ? "" : l.value })} className={`flex min-h-9 items-center justify-between rounded-lg px-3 font-mono text-[13px] ${sp.lang === l.value ? "bg-accent-soft text-accent" : "text-text-2 hover:bg-surface-hover"}`}>{l.label}<span className="text-xs text-muted">{l.count}</span></Link></li>
+                    <li key={l.value}><Link href={href({ lang: sp.lang === l.value ? "" : l.value })} className={`flex min-h-9 items-center justify-between rounded-full px-3 font-mono text-[13px] ${sp.lang === l.value ? "bg-ink font-semibold text-on-ink" : "text-text-2 hover:bg-surface"}`}>{l.label}<span className="text-xs text-muted">{l.count}</span></Link></li>
                   ))}
                 </ul>
               )}
             </section>
-            <section aria-labelledby="f-syn" className="rounded-xl border border-line bg-sidebar p-4 text-sm">
-              <h2 id="f-syn" className="mb-2 text-[13px] font-semibold text-muted">{t("search.syntax")}</h2>
+            <section aria-labelledby="f-syn" className="rounded-2xl bg-surface p-5 text-sm">
+              <h2 id="f-syn" className="mb-3 text-sm font-bold">{t("search.syntax")}</h2>
               <ul className="space-y-1 text-text-2">
                 {[["docker deploy", t("search.syn.and")], ["\"docker compose\"", t("search.syn.phrase")], ["-test", t("search.syn.not")], ["tag:docker", t("search.syn.tag")], ["kind:script", t("search.syn.kind")], ["lang:bash", t("search.syn.lang")], ["in:\"Project X\"", t("search.syn.in")], ["owner:me", t("search.syn.mine")], ["is:private", t("search.syn.private")]].map(([c, d]) => (
-                  <li key={c} className="flex justify-between gap-3"><code className="font-mono text-[13px] text-accent">{c}</code><span className="text-xs text-muted">{d}</span></li>
+                  <li key={c} className="flex justify-between gap-3"><code className="font-mono text-[13px] text-link">{c}</code><span className="text-xs text-muted">{d}</span></li>
                 ))}
               </ul>
             </section>
@@ -128,7 +128,7 @@ function ResultCard({ h, locale }: { h: SearchHit; locale: Locale }) {
   const ex = h.snippet.excerpt;
   const t = (k: Parameters<typeof translate>[1], p?: Record<string, string | number>) => translate(locale, k, p);
   return (
-    <li className="rounded-xl border border-line bg-sidebar p-4">
+    <li className="card p-5 transition-colors hover:border-[var(--border-strong)]">
       {h.breadcrumb.length > 0 && (
         <nav aria-label="breadcrumb" className="mb-1 text-xs text-muted">
           {h.breadcrumb.map((b, i) => <span key={b.id}>{i > 0 && " / "}<Link href={`/c/${b.id}`} className="hover:text-text">{b.name}</Link></span>)}
@@ -136,7 +136,7 @@ function ResultCard({ h, locale }: { h: SearchHit; locale: Locale }) {
       )}
       <div className="flex flex-wrap items-center gap-2">
         <KindChips kinds={h.kinds} />
-        <Link href={`/i/${h.id}`} className="min-w-0 break-words text-[15px] font-medium text-text hover:text-accent"><Marked segs={h.snippet.title} /></Link>
+        <Link href={`/i/${h.id}`} className="min-w-0 break-words text-[15px] font-medium text-text hover:text-link"><Marked segs={h.snippet.title} /></Link>
         <span className="ml-auto"><VisibilityBadge value={h.effectiveVisibility} /></span>
       </div>
       {ex && (ex.kind === "code" ? (

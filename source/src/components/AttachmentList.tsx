@@ -12,7 +12,7 @@ export function AttachmentList({ items }: { items: A[] }) {
   const images = items.filter((a) => isInlineMime(a.mime));
   return (
     <section aria-labelledby="att-h" className="mt-6">
-      <h2 id="att-h" className="mb-2 text-[13px] font-semibold text-muted">{t("att.title")} <span className="font-mono font-normal">({items.length})</span></h2>
+      <h2 id="att-h" className="mb-2 text-[13px] font-semibold text-text-2">{t("att.title")} <span className="font-mono font-normal">({items.length})</span></h2>
       {images.length > 0 && (
         <ul className="mb-3 flex flex-wrap gap-3">
           {images.map((a) => (
@@ -25,10 +25,10 @@ export function AttachmentList({ items }: { items: A[] }) {
           ))}
         </ul>
       )}
-      <ul className="divide-y divide-[var(--border-row)] rounded-xl border border-line">
+      <ul className="divide-y divide-[var(--border-row)] card">
         {items.map((a) => (
           <li key={a.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-            <a href={url(a.id)} {...(isInlineMime(a.mime) ? { target: "_blank", rel: "noopener" } : {})} className="min-w-0 flex-1 truncate text-accent underline" title={a.name}>{a.name}</a>
+            <a href={url(a.id)} {...(isInlineMime(a.mime) ? { target: "_blank", rel: "noopener" } : {})} className="min-w-0 flex-1 truncate text-link underline" title={a.name}>{a.name}</a>
             <span className="font-mono text-xs text-muted">{formatBytes(a.size)}</span>
             <span className="hidden text-xs text-muted sm:inline">{a.uploadedByName}</span>
           </li>

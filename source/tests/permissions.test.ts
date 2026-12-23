@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  canEdit, canManage, canManageTrashed, canTransfer, canView, resolveEffective,
+  canEdit, canManage, canManageTrashed, canTransfer, canView, cascadeDecision, resolveEffective,
   type Ctx, type Effective, type Resource,
 } from "@/lib/permissions";
 
@@ -96,4 +96,26 @@ describe("ถังขยะ canManageTrashed (§10.3)", () => {
   });
   it("รายการที่ยังไม่ถูกลบไม่ใช่ของถังขยะ", () => expect(canManageTrashed(owner, item("workspace_view"))).toBe(false));
   it("ข้าม workspace ไม่ได้แม้เป็น admin", () => expect(canManageTrashed(outsider, gone("workspace_view"))).toBe(false));
+});
+
+describe("cascadeDecision — เปลี่ยนสิทธิ์แบบใช้กับชั้นย่อย (§4.4 ข้อ 8)", () => {
+  const r = (v: Effective, setting: "inherit" | Effective, extra: Partial<Resource> = {}) => ({ ...item(v, extra), visibility: setting });
+  it("เจ้าของ: ของตัวเองที่ตั้งค่าเองถูกเปลี่ยน, ที่ inherit อยู่แล้วไม่ต้องเปลี่ยน", () => {
+    expect(cascadeDecision(owner, r("private", "private"))).toBe("change");
+    expect(cascadeDecision(owner, r("workspace_view", "inherit"))).toBe("unchanged");
+  });
+  it("Member: ของคนอื่นที่เห็นได้ = ข้าม (แม้ทีมแก้ไขได้), ของส่วนตัวคนอื่น = มองไม่เห็น ไม่นับ", () => {
+    expect(cascadeDecision(member, r("workspace_edit", "workspace_edit"))).toBe("skip");
+    expect(cascadeDecision(member, r("workspace_view", "workspace_view"))).toBe("skip");
+    expect(cascadeDecision(member, r("private", "private"))).toBe("hidden");
+  });
+  it("Admin: เปลี่ยนของคนอื่นที่ไม่ใช่ส่วนตัวได้ แต่ส่วนตัวของคนอื่น = มองไม่เห็น (D6)", () => {
+    expect(cascadeDecision(admin, r("workspace_view", "workspace_view"))).toBe("change");
+    expect(cascadeDecision(admin, r("private", "private"))).toBe("hidden");
+    expect(cascadeDecision(admin, r("private", "inherit"))).toBe("hidden");
+  });
+  it("ถูกลบแล้ว / คนละ workspace = มองไม่เห็น", () => {
+    expect(cascadeDecision(owner, r("workspace_view", "workspace_view", { deletedAt: new Date() }))).toBe("hidden");
+    expect(cascadeDecision(outsider, r("workspace_view", "workspace_view"))).toBe("hidden");
+  });
 });

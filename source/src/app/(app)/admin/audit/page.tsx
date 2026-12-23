@@ -25,20 +25,20 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
     const s = p.toString();
     return s ? `?${s}` : "";
   };
-  const field = "min-h-10 rounded-[10px] border border-line bg-code px-3 text-sm text-text";
+  const field = "input w-auto";
   const fmt = (d: Date) => d.toLocaleString(DATE_LOCALE[locale], { dateStyle: "short", timeStyle: "medium" });
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Audit log</h1>
-          <p className="mt-1 text-sm text-muted">{t("audit.summary", { n: total.toLocaleString(DATE_LOCALE[locale]) })}</p>
+          <h1 className="page-title">Audit log</h1>
+          <p className="mt-1.5 text-sm text-muted">{t("audit.summary", { n: total.toLocaleString(DATE_LOCALE[locale]) })}</p>
         </div>
-        <a href={`/api/v1/admin/audit-logs${qs({ format: "csv" })}`} className="inline-flex min-h-10 items-center rounded-lg border border-line px-4 text-sm text-text-2 hover:bg-surface-hover">Export CSV</a>
+        <a href={`/api/v1/admin/audit-logs${qs({ format: "csv" })}`} className="btn btn-secondary">Export CSV</a>
       </div>
 
-      <form method="get" role="search" aria-label={t("audit.filters")} className="flex flex-wrap items-end gap-3 rounded-xl border border-line bg-sidebar p-4">
+      <form method="get" role="search" aria-label={t("audit.filters")} className="flex flex-wrap items-end gap-3 card p-4">
         <label className="space-y-1 text-xs text-muted">action
           <select name="action" defaultValue={f.action ?? ""} className={`${field} block`}>
             <option value="">{t("common.all")}</option>{opts.actions.map((a) => <option key={a} value={a}>{actionLabel(a, locale)} ({a})</option>)}
@@ -51,12 +51,12 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
         </label>
         <label className="space-y-1 text-xs text-muted">{t("audit.from")}<input type="date" name="from" defaultValue={f.from ?? ""} className={`${field} block`} /></label>
         <label className="space-y-1 text-xs text-muted">{t("audit.to")}<input type="date" name="to" defaultValue={f.to ?? ""} className={`${field} block`} /></label>
-        <button className="inline-flex min-h-10 items-center rounded-lg bg-accent px-4 text-sm font-medium text-on-accent hover:brightness-110">{t("common.filter")}</button>
-        <Link href="/admin/audit" className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm text-muted hover:bg-surface-hover">{t("common.clear")}</Link>
+        <button className="btn btn-primary">{t("common.filter")}</button>
+        <Link href="/admin/audit" className="btn btn-quiet">{t("common.clear")}</Link>
       </form>
 
-      {rows.length === 0 ? <p className="rounded-xl border border-dashed border-line p-8 text-center text-sm text-muted">{t("audit.none")}</p> : (
-        <div className="overflow-x-auto rounded-xl border border-line">
+      {rows.length === 0 ? <p className="empty-state p-8 text-center text-sm text-muted">{t("audit.none")}</p> : (
+        <div className="overflow-x-auto card">
           <table className="w-full text-sm">
             <caption className="sr-only">Audit log</caption>
             <thead className="bg-sidebar text-left text-xs text-muted">
@@ -79,9 +79,9 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
 
       {pages > 1 && (
         <nav aria-label={t("audit.pages")} className="flex items-center justify-between text-sm">
-          {page > 0 ? <Link href={`/admin/audit${qs({ page: String(page - 1) })}`} className="rounded-lg border border-line px-3 py-2 text-text-2 hover:bg-surface-hover">{t("audit.newer")}</Link> : <span />}
+          {page > 0 ? <Link href={`/admin/audit${qs({ page: String(page - 1) })}`} className="btn btn-secondary btn-sm">{t("audit.newer")}</Link> : <span />}
           <span className="text-muted">{t("common.page", { page: page + 1, pages })}</span>
-          {page + 1 < pages ? <Link href={`/admin/audit${qs({ page: String(page + 1) })}`} className="rounded-lg border border-line px-3 py-2 text-text-2 hover:bg-surface-hover">{t("audit.older")}</Link> : <span />}
+          {page + 1 < pages ? <Link href={`/admin/audit${qs({ page: String(page + 1) })}`} className="btn btn-secondary btn-sm">{t("audit.older")}</Link> : <span />}
         </nav>
       )}
     </div>

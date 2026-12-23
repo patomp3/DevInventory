@@ -61,14 +61,14 @@ export function CollectionPicker({ targets, value, onChange, currentId }: {
         onClick={() => setOpen(true)}
         onChange={(e) => { setQ(e.target.value); setOpen(true); }}
         onKeyDown={onKey}
-        className="min-h-11 w-full rounded-[10px] border border-line bg-code px-3 pr-9 text-sm"
+        className="input pr-9"
       />
       <button type="button" tabIndex={-1} aria-label={open ? t("picker.closeList") : t("picker.openList")}
         onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen((v) => !v)}
         className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted">{open ? "▴" : "▾"}</button>
       {open && (
         <ul ref={listRef} id={listId} role="listbox" aria-label={t("move.destination")}
-          className="absolute left-0 right-0 z-10 mt-1 max-h-64 overflow-y-auto rounded-[10px] border border-[var(--border-strong)] bg-sidebar p-1 shadow-[0_12px_32px_rgba(0,0,0,.5)]">
+          className="absolute left-0 right-0 z-10 mt-1 max-h-64 overflow-y-auto rounded-lg border border-[var(--border-strong)] bg-sidebar p-1 shadow-[var(--shadow-pop)]">
           {shown.length === 0 && <li className="px-3 py-2 text-sm text-muted">{t("picker.none", { q: q.trim() })}</li>}
           {shown.map((o, i) => {
             const isSel = o.id === value, isHere = (currentId ?? "") === o.id;
@@ -76,7 +76,7 @@ export function CollectionPicker({ targets, value, onChange, currentId }: {
               <li key={o.id || "inbox"} id={`${uid}-o${i}`} data-i={i} role="option" aria-selected={isSel}
                 onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)} onMouseEnter={() => setActive(i)}
                 style={{ paddingLeft: 12 + (filtering ? 0 : o.level) * 20 }}
-                className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-md py-1 pr-3 text-sm ${i === active ? "bg-surface-hover" : ""} ${isSel ? "text-accent" : "text-text-2"}`}>
+                className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-md py-1 pr-3 text-sm ${i === active ? "bg-surface-hover" : ""} ${isSel ? "text-link" : "text-text-2"}`}>
                 {!filtering && o.level > 0 && <span aria-hidden className="text-muted">└</span>}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{filtering || o.level === 0 ? o.path : o.label}</span>

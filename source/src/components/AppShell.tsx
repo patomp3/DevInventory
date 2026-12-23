@@ -1,6 +1,10 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { refreshIfPending } from "@/lib/nav-refresh";
+import { useActiveLocation } from "@/components/ActiveLocation";
+import { NavIcon } from "@/components/NavIcon";
 import { CollectionTree } from "@/components/CollectionTree";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
@@ -14,12 +18,20 @@ type U = { id: string; displayName: string; email: string; role: "admin" | "memb
 export function AppShell({ user, tree, children }: { user: U; tree: TreeNode[]; children: React.ReactNode }) {
   const path = usePathname();
   const t = useT();
-  const item = (href: string, label: string, sub = false) => {
-    const active = href === "/" ? path === "/" : path.startsWith(href);
+  const router = useRouter();
+  // หลังเปลี่ยนหน้าด้วย pushFresh() ให้ดึง layout ใหม่ (sidebar tree + จำนวน) — ดู src/lib/nav-refresh.ts
+  useEffect(() => refreshIfPending(router, path), [router, path]);
+  const located = useActiveLocation();
+  const inAdmin = path.startsWith("/admin");
+  const [adminOpen, setAdminOpen] = useState(inAdmin);
+  useEffect(() => { if (inAdmin) setAdminOpen(true); }, [inAdmin]);
+  const rowCls = (active: boolean) =>
+    `flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-full px-4 text-left text-sm ${active ? "bg-accent-soft font-bold text-link" : "text-text-2 hover:bg-surface"}`;
+  const item = (href: string, label: string, icon?: React.ComponentProps<typeof NavIcon>["name"], here = false) => {
+    const onPage = href === "/" ? path === "/" : path.startsWith(href);
     return (
-      <Link href={href} aria-current={active ? "page" : undefined}
-        className={`flex min-h-10 cursor-pointer items-center rounded-lg px-3 text-sm ${active ? "bg-accent-soft text-accent" : "text-text-2 hover:bg-surface-hover"}`}>
-        {sub && <span aria-hidden className="mr-2 text-muted">›</span>}
+      <Link href={href} aria-current={onPage ? "page" : here ? "true" : undefined} className={rowCls(onPage || here)}>
+        {icon && <NavIcon name={icon} />}
         {label}
       </Link>
     );
@@ -29,58 +41,63 @@ export function AppShell({ user, tree, children }: { user: U; tree: TreeNode[]; 
     window.location.href = "/login";
   }
   return (
-    <div className="flex min-h-screen flex-wrap">
-      <aside className="flex-[0_0_264px] border-r border-[var(--border-nav)] bg-sidebar p-4">
-        <div className="mb-5 flex items-center gap-2.5 px-1">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent font-mono text-xs font-semibold text-on-accent">DI</div>
-          <span className="font-semibold">Dev Inventory</span>
-        </div>
-        <nav className="space-y-0.5" aria-label={t("nav.main")}>
-          {item("/", t("nav.home"))}
-          {item("/mine", t("nav.mine"))}
-          {item("/inbox", t("nav.inbox"))}
+    <div className="flex min-h-screen flex-wrap min-[848px]:flex-nowrap">
+      {/* จอกว้าง: sidebar ติดหน้าจอ เลื่อนเฉพาะ Collection tree · จอเตี้ยมาก: tree เหลืออย่างน้อย 128px แล้ว sidebar ทั้งแถบเลื่อนเอง */}
+      <aside className="flex flex-[0_0_272px] flex-col bg-sidebar px-3 py-5 min-[848px]:sticky min-[848px]:top-0 min-[848px]:h-dvh min-[848px]:self-start min-[848px]:overflow-y-auto min-[848px]:[scrollbar-width:thin] min-[848px]:border-r min-[848px]:border-[var(--border-nav)]">
+        <Link href="/" className="mb-5 flex shrink-0 items-center gap-2.5 px-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-ink font-mono text-xs font-bold text-on-ink">DI</div>
+          <span className="text-base font-bold">Dev Inventory</span>
+        </Link>
+        <nav className="shrink-0 space-y-0.5" aria-label={t("nav.main")}>
+          {item("/", t("nav.home"), "home")}
+          {item("/mine", t("nav.mine"), "mine")}
+          {item("/inbox", t("nav.inbox"), "inbox", located === "inbox")}
         </nav>
-        <div className="mb-1 mt-4 flex items-center justify-between px-3">
-          <p className="text-[13px] font-semibold text-muted">{t("nav.collections")}</p>
+        <div className="mb-1 mt-4 flex shrink-0 items-center justify-between border-t border-[var(--border-nav)] pl-4 pt-3">
+          <p className="text-xs font-bold uppercase tracking-wide text-muted">{t("nav.collections")}</p>
           <NewCollectionButton />
         </div>
-        <CollectionTree nodes={tree} />
-        <nav className="mt-4 space-y-0.5 border-t border-[var(--border-nav)] pt-3" aria-label={t("nav.other")}>
-          {item("/search", t("nav.search"))}
-          {item("/trash", t("nav.trash"))}
+        <nav data-tree-scroll aria-label={t("nav.collections")} className="relative -mx-1 min-h-32 flex-1 overflow-y-auto [scrollbar-width:thin] px-1 py-0.5">
+          <CollectionTree nodes={tree} userKey={user.id} />
+        </nav>
+        <nav className="mt-3 shrink-0 space-y-0.5 border-t border-[var(--border-nav)] pt-3" aria-label={t("nav.other")}>
+          {item("/trash", t("nav.trash"), "trash")}
           {user.role === "admin" && (
-            <div className="mt-4 border-t border-[var(--border-nav)] pt-3">
-              <p className="cursor-default select-none px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-faint">
-                {t("nav.admin")}
-              </p>
-              <div className="ml-3 space-y-0.5 border-l border-[var(--border-strong)] pl-1">
-                {item("/admin/users", t("nav.admin.users"), true)}
-                {item("/admin/private-items", t("nav.admin.privateItems"), true)}
-                {item("/admin/audit", t("nav.admin.audit"), true)}
-                {item("/admin/settings", t("nav.admin.settings"), true)}
+            <>
+              <button type="button" onClick={() => setAdminOpen((o) => !o)} aria-expanded={adminOpen} aria-controls="nav-admin"
+                className={rowCls(false)}>
+                <NavIcon name="admin" />
+                <span className="flex-1">{t("nav.admin")}</span>
+                <NavIcon name="chevron" size={14} className={`text-muted ${adminOpen ? "rotate-90" : ""}`} />
+              </button>
+              <div id="nav-admin" hidden={!adminOpen} className="ml-6 space-y-0.5 border-l border-[var(--border)] pl-1.5">
+                {item("/admin/users", t("nav.admin.users"))}
+                {item("/admin/private-items", t("nav.admin.privateItems"))}
+                {item("/admin/audit", t("nav.admin.audit"))}
+                {item("/admin/settings", t("nav.admin.settings"))}
               </div>
-            </div>
+            </>
           )}
         </nav>
       </aside>
       <div className="min-w-0 flex-[999_1_560px]">
-        <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[var(--border-nav)] px-8 py-2">
+        <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--border-nav)] bg-bg/95 px-10 py-2.5 backdrop-blur">
           <div className="flex flex-wrap items-center gap-3">
-            <Link href="/new" className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:brightness-110">{t("header.new")}</Link>
             <SearchButton userKey={user.id} />
+            <Link href="/new" className="btn btn-primary btn-sm">{t("header.new")}</Link>
           </div>
           {/* มุมขวา 2×2: บน = ชื่อผู้ใช้ + ออกจากระบบ · ล่าง = เปลี่ยนรหัสผ่าน + ธงสลับภาษา (อยู่ใต้ปุ่มออกจากระบบ) */}
           <div className="ml-auto grid grid-cols-[auto_auto] items-center justify-items-end gap-x-3 gap-y-1">
             <div className="text-right text-xs leading-tight">
-              <div className="text-text-2">{user.displayName}</div>
+              <div className="font-bold text-text">{user.displayName}</div>
               <div className="text-muted">{user.email}</div>
             </div>
-            <button onClick={logout} className="rounded-lg border border-[var(--border-strong)] px-3 py-1.5 text-xs text-text-2 hover:bg-surface-hover">{t("header.logout")}</button>
+            <button onClick={logout} className="btn btn-secondary btn-xs">{t("header.logout")}</button>
             <Link href="/change-password" className="text-xs text-muted hover:text-text">{t("header.changePassword")}</Link>
             <div className="flex items-start gap-2"><ThemeSwitcher /><LanguageSwitcher /></div>
           </div>
         </header>
-        <main className="px-8 pb-10 pt-7">{children}</main>
+        <main className="px-10 pb-14 pt-8">{children}</main>
       </div>
     </div>
   );

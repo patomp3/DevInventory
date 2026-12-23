@@ -9,7 +9,7 @@ export default async function LoginPage() {
   const { t } = await getT();
   if (u) redirect(u.mustChangePassword ? "/change-password" : "/");
   return (
-    <AuthCard title={t("login.title")} subtitle="Dev Inventory">
+    <AuthCard title={t("login.title")}>
       <LoginForm />
       <div className="space-y-1 text-xs text-muted">
         <p>{t("login.forgot")}</p>

@@ -1,8 +1,8 @@
 # Dev Inventory — UI Design Spec (สำหรับเริ่มเขียน code)
 
-> สถานะ: Draft v1.4 · 2026-11-05 (v1.4: **รายการเป็น Note ชนิดเดียว + ป้าย (design.md D22)** — Editor เดียว, ไม่มี CreateMenu เลือกประเภท, `TypeChip` → `KindChip`, code fence ใน Markdown แทน `CodeBlock` หลายไฟล์ (§6, §7.1–7.5) · v1.3: สรุปขอบเขตเริ่มพัฒนา — ของที่ยังไม่มี mockup แยกเป็น "สร้างจากสเปกได้เลย" กับ "เลื่อนไปเฟสถัดไป" (§1.1) · v1.2: เพิ่ม dialog เชิญด้วยอีเมล / ลิงก์เชิญที่สร้างแล้ว / โอนความเป็นเจ้าของ, ตาราง Admin แสดงอีเมลแทน username · v1.1: เพิ่ม Login / SetPassword / Admin 4 หน้า, ระบบใช้อีเมลอย่างเดียว เชิญด้วยอีเมลเท่านั้น, เผื่อปุ่ม Google เฟส 2)
+> สถานะ: v2.0 · 2026-12-21 (v2.0: **ออกแบบหน้าจอใหม่ตาม `DESIGN-meta.md`** — พื้นขาวเป็นค่าเริ่มต้น + dark ที่ดัดแปลง, ปุ่มแคปซูลโคบอลต์, การ์ดมุม 16/24, ตัวกรองแคปซูลสีหมึก, component classes ใน globals.css (§2–§5) · v1.5: เพิ่มชุดสี **light mode** (§3.1) และระบบข้อความ th/en ที่ทำจริง (§9) · v1.4: **รายการเป็น Note ชนิดเดียว + ป้าย (design.md D22)** — Editor เดียว, ไม่มี CreateMenu เลือกประเภท, `TypeChip` → `KindChip`, code fence ใน Markdown แทน `CodeBlock` หลายไฟล์ (§6, §7.1–7.5) · v1.3: สรุปขอบเขตเริ่มพัฒนา — ของที่ยังไม่มี mockup แยกเป็น "สร้างจากสเปกได้เลย" กับ "เลื่อนไปเฟสถัดไป" (§1.1) · v1.2: เพิ่ม dialog เชิญด้วยอีเมล / ลิงก์เชิญที่สร้างแล้ว / โอนความเป็นเจ้าของ, ตาราง Admin แสดงอีเมลแทน username · v1.1: เพิ่ม Login / SetPassword / Admin 4 หน้า, ระบบใช้อีเมลอย่างเดียว เชิญด้วยอีเมลเท่านั้น, เผื่อปุ่ม Google เฟส 2)
 > เอกสารคู่กับ `design.md` (ระบบ/ข้อมูล/สิทธิ์/ค้นหา) — ไฟล์นี้สรุปฝั่งหน้าจอ
-> Mockup ต้นฉบับ: https://claude.ai/artifact/Ps8YdE6BGQuNejw8nkF1x7 (Design canvas "Dev Inventory — UI mockup")
+> Mockup ต้นฉบับ: https://claude.ai/artifact/Ps8YdE6BGQuNejw8nkF1x7 (Design canvas "Dev Inventory — UI mockup") — **เป็นหน้าตาก่อน v2.0 (dark + accent เหลือง)** ใช้อ้างอิงโครงหน้า/เนื้อหาได้ แต่สี/รูปทรงให้ยึด §2–§3 ของ v2.0
 
 ---
 
@@ -39,7 +39,7 @@
 | ถังขยะ | `DataTable` คอลัมน์ ชื่อ · ป้าย (`KindChip`) · ลบโดย · ลบเมื่อ · "เหลืออีก N วัน" · ปุ่ม "กู้คืน" / "ลบถาวร" (ยืนยันก่อน) · เจ้าของเห็นของตัวเอง Admin เห็นของทุกคนที่ไม่ใช่ส่วนตัว (design.md §10.3) · ว่าง: "ถังขยะว่างเปล่า" |
 | History | หน้าเต็ม: ซ้ายรายการเวอร์ชัน (เวอร์ชัน · ใคร · เมื่อไหร่) ขวา diff แบบ side-by-side ของเวอร์ชันที่เลือกเทียบกับก่อนหน้า (ใช้ diff ของ CodeMirror merge หรือไลบรารี diff) · ปุ่ม "กู้เวอร์ชันนี้" สร้างเป็นเวอร์ชันใหม่ ไม่ลบประวัติ (§10.1) |
 | Dialog บันทึกชนกัน (409) | รูปแบบ dialog **720** (กว้างกว่า 560 เดิมเพื่อให้ diff 2 คอลัมน์อ่านได้) ตามข้อความใน design.md §10.2: แจ้ง "มีคนแก้รายการนี้ระหว่างที่คุณแก้" + diff ย่อ + 3 ปุ่ม: ใช้ของล่าสุดแล้วแก้ใหม่ · บันทึกทับ · copy ของฉันเก็บไว้ก่อน |
-| Dialog ยืนยัน | ใช้ shell เดียวกับ `PermissionDialog`: ชื่อ + ประโยคบอกผลที่ตามมา + ยกเลิก / ปุ่มยืนยัน (ปุ่มทำลายใช้สีแดง `#fca5a5` ขอบแดงโปร่ง ไม่ใช้ accent) ใช้กับ: ปิดบัญชี (บอกว่า session หลุดทันที) · ยกเลิกคำเชิญ · ลบรายการ · ลบถาวร · เปลี่ยนบทบาท |
+| Dialog ยืนยัน | ใช้ shell เดียวกับ `PermissionDialog`: ชื่อ + ประโยคบอกผลที่ตามมา + ยกเลิก / ปุ่มยืนยัน (ปุ่มทำลาย `.btn-danger` สีแดง `--danger` ไม่ใช้ accent) ใช้กับ: ปิดบัญชี (บอกว่า session หลุดทันที) · ยกเลิกคำเชิญ · ลบรายการ · ลบถาวร · เปลี่ยนบทบาท |
 | รีเซ็ตรหัสผ่าน | dialog ยืนยัน แล้วแสดงรหัสชั่วคราวครั้งเดียวในช่อง mono + ปุ่ม Copy (รูปแบบเดียวกับ `InviteResult`) และตั้ง `must_change_password` |
 | Error ของ dialog เชิญ | ข้อความแดงใต้ช่องอีเมล (`role="alert"`, `aria-describedby`): "รูปแบบอีเมลไม่ถูกต้อง" · "อีเมลนี้มีบัญชีอยู่แล้ว" · "อีเมลนี้มีคำเชิญค้างอยู่ ยกเลิกคำเชิญเดิมก่อน" |
 | หน้ารายละเอียด | โครง `Detail` เดียวทุกรายการ (D22): ป้าย + สิทธิ์ → ชื่อ → summary → tag → เนื้อหา Markdown (code fence = `CodeBlock`) → ไฟล์แนบ |
@@ -53,7 +53,7 @@
 | หัวข้อ | เหตุผล / เมื่อไหร่ |
 |---|---|
 | หน้าจอมือถือและเมนู sidebar บนจอแคบ | เฟส 1 ใช้งานหลักบนเดสก์ท็อป ทำแบบอ่านอย่างเดียวได้ตอนสัปดาห์ 8 ถ้ามีเวลา |
-| Light mode | dev ส่วนใหญ่ใช้ dark ตัวแปรสีเป็น CSS variables อยู่แล้ว เพิ่มทีหลังได้โดยไม่รื้อ |
+| ~~Light mode~~ | **ทำแล้ว** และเป็นค่าเริ่มต้นตั้งแต่ v2.0 — ชุดสีดู §3.1 |
 | หน้า "บัญชีของฉัน" (เปลี่ยนรหัสผ่านเอง) | เฟส 1 ใช้หน้าบังคับเปลี่ยนรหัสผ่านตอน login ครั้งแรก และ Admin รีเซ็ตให้ · หน้านี้ทำพร้อมเฟส 2 |
 | ปุ่ม Google, การ์ดวิธีเข้าสู่ระบบ | เฟส 2 (design.md §19, ดู §7.13) |
 | Share dialog รายบุคคล/กลุ่ม, ขอสิทธิ์, Pin, แจ้งเตือน | เฟส 2 |
@@ -65,117 +65,116 @@
 
 ---
 
-## 2. ทิศทางการออกแบบ
+## 2. ทิศทางการออกแบบ (v2.0)
 
-- **Dark mode เป็นค่าเริ่มต้น** ความหนาแน่นปานกลาง (แถว 40–44px) สี accent สีเดียว
-- Accent ใช้กับ: โลโก้, ปุ่มหลัก, รายการที่เลือกใน sidebar, ไอคอนสิทธิ์ "แก้ไขได้", ไฮไลต์คำค้น, ลิงก์รอง
-- ปรับสี accent ได้ 4 ค่า (Tweak ใน mockup): `#f2b84b` (ค่าเริ่มต้น), `#5eead4`, `#7cb7ff`, `#b9a2ff` — ปุ่มบน accent ใช้ตัวอักษร `#1a1305`
-- ไม่ใช้อีโมจิในหน้าจอ ใช้ไอคอน SVG แบบเส้น (stroke 1.8) ใน design.md ที่เขียน 🔒/👥/✏️ ให้อ่านเป็นไอคอนเหล่านี้
+ตั้งแต่ v2.0 ใช้ภาษาภาพตาม `DESIGN-meta.md` (ไฟล์อ้างอิงที่ผู้ใช้ให้มา ที่ root ของ repo) โดยตัดส่วนที่เป็นแบรนด์ของเจ้าของต้นฉบับออก (ไม่ใช้ชื่อ โลโก้ หรือฟอนต์ Optimistic ซึ่งไม่มีตัวไทย):
+
+- **พื้นขาวสะอาดเป็นค่าเริ่มต้น** (light) มี dark ที่ดัดแปลงจากชุดเดียวกันให้สลับได้ (ปุ่มพระจันทร์/ดวงอาทิตย์ บันทึกที่ `users.theme` + cookie `di-theme` · migration `0007` เปลี่ยนค่าเริ่มต้นเป็น light และเปลี่ยนผู้ใช้เดิมเป็น light ครั้งเดียว)
+- **สีเน้นโคบอลต์ `#0064e0` สีเดียว** ใช้กับ: ปุ่มหลัก, ลิงก์, focus, ตัวเลือกที่เลือก (radio/checkbox card), ไฮไลต์คำค้น — ไม่ใช้ทาพื้นที่กว้าง
+- **สีหมึก (ink `#0a1317`)** ใช้กับ: โลโก้ (วงกลม), แท็บ/ตัวกรองที่เลือก (แคปซูลพื้นเข้มตัวอักษรขาว), ข้อความหลัก
+- **ปุ่มเป็นทรงแคปซูลเสมอ** (radius เต็ม) ตัวหนา 14px/700 · ช่องกรอกมุม 8px · การ์ดมุม 16px · กล่องหลัก (dialog, login) มุม 24px
+- **แบน ไม่มีเงา** ยกเว้นสิ่งที่ลอยอยู่ (dialog, palette, dropdown, ปุ่มที่เลือกใน segmented control)
+- รายการที่เลือกใน sidebar = แคปซูลพื้น `--accent-soft` ตัวหนาสี `text-link` (ปรับ 2026-12-23 — พื้น `--surface` เดิมแยกจากแถวอื่นไม่ชัด)
+- ภาษาไทย: **ไม่ใช้ letter-spacing ติดลบ** (สเปกต้นฉบับใช้กับหัวข้อใหญ่ แต่ทำให้สระ/วรรณยุกต์ไทยชนกัน) · ไม่ใช้ตัวอักษรบางมาก (300) กับข้อความไทย
+- **ไอคอนสิทธิ์เป็น SVG เส้น** (`VisIcon`/`VisTile`) แยกทั้งรูปทรงและสี: ส่วนตัว = แม่กุญแจสีส้ม `--vis-private` · ทีมดูได้ = ดวงตาสีคราม `--vis-view` · ทีมแก้ไขได้ = ดินสอสีเขียว `--vis-edit` · ตาม Collection = ลูกศรสืบทอดสีเทา — ใน sidebar แสดงในกรอบมุมมน 24px พื้นสีอ่อนของสีเดียวกัน (emoji ที่ตั้งเองใน `collections.icon` แสดงแทนไอคอนแต่คงสีพื้น) · ใช้คู่กับข้อความหรือ `title`/`sr-only` เสมอ ไม่พึ่งสีอย่างเดียว
 
 ---
 
 ## 3. Design tokens
 
+แหล่งความจริงคือ `source/src/app/globals.css` (`:root` = light, `:root[data-theme="dark"]` = dark) · Tailwind ใช้ผ่าน `@theme inline` (`bg-bg`, `bg-card`, `bg-surface`, `text-muted`, `text-link`, `bg-ink` ฯลฯ) · **ห้าม hardcode hex ใน component** (ยกเว้นสีธงชาติใน `LanguageSwitcher`)
+
 ### 3.1 สี
 
-| token | ค่า | ใช้กับ |
-|---|---|---|
-| `--bg` | `#0e1013` | พื้นหลังหน้า |
-| `--sidebar` | `#12151a` | sidebar, แผงการ์ด, header ของ editor |
-| `--surface` | `#161a20` | ปุ่มรอง, ช่องค้นหา, tile |
-| `--surface-hover` | `#1b2027` | hover ของแถว/เมนู, พื้น tag chip |
-| `--code-bg` | `#0b0d10` | ช่อง input, พื้น code block, tab ที่เลือก |
-| `--border` | `#262b33` | เส้นขอบการ์ด/ปุ่ม/input |
-| `--border-nav` | `#232830` | เส้นแบ่ง sidebar/header |
-| `--border-row` | `#1e232a` | เส้นแบ่งระหว่างแถวในรายการ |
-| `--border-strong` | `#2f3640` | ขอบ chip ประเภท, ขอบ `kbd`, ขอบปุ่มบัญชี |
-| `--text` | `#e7eaf0` | ข้อความหลัก |
-| `--text-secondary` | `#c3cad6` | ข้อความรอง, เมนู |
-| `--text-muted` | `#98a2b3` | คำอธิบาย, metadata, label หัวกลุ่ม |
-| `--text-faint` | `#7d8797` | เลขบรรทัด, comment ใน code |
-| `--accent` | `#f2b84b` | ดูหัวข้อ 2 |
-| `--accent-soft` | accent ที่ alpha 0.14 | พื้นรายการที่เลือก, พื้นคำที่ highlight |
-| `--on-accent` | `#1a1305` | ตัวอักษรบนพื้น accent |
+| token | light (ค่าเริ่มต้น) | dark | ใช้กับ |
+|---|---|---|---|
+| `--bg` | `#ffffff` | `#0a1317` | พื้นหน้า |
+| `--sidebar` / `--card` | `#ffffff` / `#ffffff` | `#0d171c` / `#101b21` | sidebar / การ์ด, dialog |
+| `--surface` | `#f1f4f7` | `#16232a` | พื้นอ่อน: ช่องค้นหาแคปซูล, tag chip, เมนูที่เลือก, hover |
+| `--surface-hover` | `#e7ecf1` | `#1e2d35` | hover บนพื้น surface |
+| `--code-bg` / `--input-bg` | `#f5f7f9` / `#ffffff` | `#071014` / `#0d171c` | code block / ช่องกรอก |
+| `--border` / `--border-nav` / `--border-row` / `--border-strong` | `#dee3e9` / `#dee3e9` / `#e9edf1` / `#ced0d4` | `#22313a` / `#1c2a32` / `#1a262d` / `#33444f` | ขอบการ์ด / เส้นแบ่ง sidebar-header / เส้นแบ่งแถว / ขอบช่องกรอก, chip |
+| `--border-ghost` | ink 12% | ขาว 16% | ขอบปุ่มรอง, ตัวเลือกแบบการ์ด |
+| `--text` / `--text-secondary` / `--text-muted` / `--text-faint` | `#0a1317` / `#444950` / `#5d6c7b` / `#647382` | `#f1f4f7` / `#ced5dc` / `#9aa8b5` / `#8291a0` | ข้อความหลัก / รอง, label / metadata / เลขบรรทัด, placeholder |
+| `--accent` / `--accent-pressed` | `#0064e0` / `#0457cb` | `#0064e0` / `#1a73e8` | พื้นปุ่มหลัก / hover-กด |
+| `--accent-text` (`text-link`) | `#0064e0` | `#5aa2ff` | ลิงก์, ตัวอักษรสีเน้นบนพื้นปกติ (แยกจาก `--accent` เพราะบนพื้นมืด โคบอลต์อ่านยาก) |
+| `--accent-soft` | โคบอลต์ 8% | `#5aa2ff` 14% | พื้นตัวเลือกที่เลือก, ไฮไลต์คำค้น |
+| `--on-accent` | `#ffffff` | `#ffffff` | ตัวอักษรบนปุ่มหลัก |
+| `--ink` / `--on-ink` | `#0a1317` / `#ffffff` | `#f1f4f7` / `#0a1317` (กลับสี) | แท็บ/ตัวกรองที่เลือก, โลโก้ |
+| `--focus` | `#1876f2` | `#5aa2ff` | วง focus 2px |
+| `--danger` / `--danger-pressed` | `#e41e3f` / `#c8102e` | `#e41e3f` / `#f0284a` | ปุ่มทำลาย, ขอบช่องที่ผิด |
+| `--overlay` | ink 45% | ดำ 60% | ฉากหลัง dialog/palette |
 
-**สีไวยากรณ์ใน code block (ถ้าใช้ Shiki ให้ทำ theme เองตามนี้):** key/keyword `#7cb7ff` · string `#a5d6a7` · comment `#7d8797` · ตัวอักษรทั่วไป `#c3cad6`
+สีโค้ด `--syn-*` (Shiki + CodeMirror): light key `#0b5cad` · string `#1a7f37` · comment `#6b7686` · ข้อความ `#2b3340` · dark key `#7cb7ff` · string `#a5d6a7` · comment `#8291a0` · ข้อความ `#ced5dc` · สี Tailwind ที่ใช้เป็นตัวอักษร (red-200/300, emerald-200/300) override ให้เข้มใน light
 
-คอนทราสต์ที่ตั้งใจไว้: ข้อความทุกระดับบนพื้น `--bg`/`--sidebar`/`--surface` ผ่าน 4.5:1 (ต่ำสุดคือ `--text-faint` ซึ่งใช้กับเลขบรรทัดและ comment เท่านั้น) ถ้าเปลี่ยน accent ให้ตรวจ `--on-accent` บน accent ใหม่ด้วย
+**คอนทราสต์ (WCAG, คำนวณแล้ว):** light — text 18.8:1, secondary 9.1:1, muted 5.4:1 (บน surface 4.9:1), faint 4.9:1 (บน code-bg 4.5:1 — **ห้ามใช้ faint บนพื้น surface** ได้ 4.4:1), ลิงก์โคบอลต์ 5.4:1, ขาวบนปุ่มโคบอลต์ 5.4:1, ขาวบนปุ่มแดง 4.6:1 · dark — text 17:1, muted 7.7:1, faint 5.8:1, ลิงก์ `#5aa2ff` 7.2:1 · สี `stone #8595a4` ของสเปกต้นฉบับ (3.1:1) **ไม่ใช้กับตัวอักษร**
 
 ### 3.2 ตัวอักษร
 
-| ใช้กับ | ฟอนต์ | ขนาด / น้ำหนัก |
-|---|---|---|
-| ทั้งหน้า | IBM Plex Sans Thai (มี Latin ในตัว) | 14px / 400, line-height 1.5 |
-| H1 ของหน้า | เดียวกัน | 24px / 600 |
-| หัวข้อรายการ (card/result) | เดียวกัน | 15px / 500 |
-| label หัวกลุ่ม (h2) | เดียวกัน | 13px / 600 สี muted |
-| คำอธิบาย/metadata | เดียวกัน | 12–13px / 400 สี muted |
-| code, ชื่อไฟล์, เลขนับ, kbd, chip ประเภท | JetBrains Mono | code 13px (line-height 1.7), นับ/kbd 12px, chip ประเภท 11px |
+ฟอนต์ IBM Plex Sans Thai (400/500/600/700) + JetBrains Mono (400/500) self-host ผ่าน `@fontsource` (import ใน `app/layout.tsx`) — ไม่ใช้ Optimistic ของต้นฉบับ แต่ใช้ type scale ของมัน:
 
-โหลดผ่าน `next/font/google` (`IBM_Plex_Sans_Thai` น้ำหนัก 400/500/600, `JetBrains_Mono` 400/500, subsets `thai` และ `latin`)
+| ใช้กับ | class | ขนาด / น้ำหนัก |
+|---|---|---|
+| ทั้งหน้า | — | 14px / 400, line-height 1.5 |
+| หัวข้อหน้า (H1) | `.page-title` | 28px / 500, line-height 1.25 |
+| หัวข้อหน้า login/คำเชิญ | — | 32px / 500 |
+| หัวข้อส่วน (H2), หัว dialog | `.section-title` | 18px / 700 |
+| หัวกลุ่มใน sidebar/facet | — | 12px / 700 ตัวพิมพ์ใหญ่ สี muted |
+| ชื่อรายการในลิสต์/ผลค้นหา | — | 15px / 600 |
+| คำอธิบายใต้หัวข้อหน้า | — | 14–16px / 400 สี muted |
+| label ของช่องกรอก | — | 13px / 600 สี secondary |
+| ปุ่ม | `.btn` | 14px / 700 (`.btn-sm` 13px, `.btn-xs` 12px) |
+| code, kbd, ป้ายชนิด | JetBrains Mono | code 13px (line-height 1.7), kbd/ป้าย 11px |
 
 ### 3.3 ระยะและรูปทรง
 
 | รายการ | ค่า |
 |---|---|
-| ความกว้าง sidebar | 264px (`flex: 0 0 264px`) |
-| padding หน้าหลัก | 28px 32px 40px |
-| gap ระหว่างส่วน | 12 / 16 / 24 / 32 |
-| radius | chip 6 · ปุ่ม/แถว 8 · input/tile 10 · การ์ด/แผง 12 · dialog และ palette 14 |
-| เงา | ใช้เฉพาะ dialog/palette: `0 24px 60px rgba(0,0,0,.55)` |
-| ขนาดที่กดได้ | ปุ่ม/input หลัก ≥ 44px · แถวใน sidebar 40px · chip ตัวกรอง 36–40px |
+| sidebar | 272px · header สูง ≥ 64px ติดบน (sticky) พื้น `--bg` 95% + blur · main padding 32px 40px 56px |
+| radius | ช่องกรอก/ตัวเลือก 8 · การ์ด, code block, empty state 16 · dialog/login/palette 24 · ปุ่ม, chip, tag, badge, เมนู sidebar = เต็ม (แคปซูล) |
+| ขนาดที่กดได้ | ปุ่ม/ช่องกรอก 44px · `.btn-sm` 36 · `.btn-xs` 30 (ปุ่มในแถวตาราง) · chip ตัวกรอง 36 · แถว sidebar 40 · แถวรายการ ≥ 64 |
+| เงา | เฉพาะของที่ลอย: `--shadow-dialog` (dialog/palette), `--shadow-pop` (dropdown, ปุ่มที่เลือกใน segmented control) |
+| transition | 150ms ease-out (สีพื้น/ขอบ) |
 
-### 3.4 ตัวอย่างโค้ด (Tailwind v4 + CSS variables)
+### 3.4 Component classes (ใน `globals.css` `@layer components`)
 
-```css
-/* app/globals.css */
-:root {
-  --bg: #0e1013;           --sidebar: #12151a;       --surface: #161a20;
-  --surface-hover: #1b2027; --code-bg: #0b0d10;
-  --border: #262b33;       --border-nav: #232830;    --border-row: #1e232a; --border-strong: #2f3640;
-  --text: #e7eaf0;         --text-secondary: #c3cad6; --text-muted: #98a2b3; --text-faint: #7d8797;
-  --accent: #f2b84b;       --accent-soft: rgb(242 184 75 / 0.14); --on-accent: #1a1305;
-}
-@theme inline {
-  --color-bg: var(--bg);
-  --color-sidebar: var(--sidebar);
-  --color-surface: var(--surface);
-  --color-surface-hover: var(--surface-hover);
-  --color-code: var(--code-bg);
-  --color-line: var(--border);
-  --color-text: var(--text);
-  --color-text-2: var(--text-secondary);
-  --color-muted: var(--text-muted);
-  --color-faint: var(--text-faint);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
-  --color-on-accent: var(--on-accent);
-  --font-sans: var(--font-plex-thai), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-}
-```
-
-shadcn/ui: map `--background`→`--bg`, `--card`→`--sidebar`, `--popover`→`--sidebar`, `--primary`→`--accent`, `--primary-foreground`→`--on-accent`, `--muted-foreground`→`--text-muted`, `--border`→`--border`, `--ring`→`--accent`
+| class | สเปก |
+|---|---|
+| `.btn` + `.btn-primary` | แคปซูลโคบอลต์ ตัวขาว hover = `--accent-pressed` |
+| `.btn-secondary` | แคปซูลโปร่ง ขอบ 2px `--border-ghost` hover พื้น surface |
+| `.btn-outline` | แคปซูลขอบ 2px สี ink (ปุ่มรองที่ต้องการเด่นขึ้น) |
+| `.btn-danger` | แคปซูลแดง `--danger` |
+| `.btn-quiet` | ไม่มีกรอบ ตัวอักษร muted (ปุ่ม ✕, ปุ่มเบา) · `.btn-icon` ปุ่มกลม 36px |
+| `.input` | สูง 44 มุม 8 ขอบ `--border-strong` · focus ขอบ+วง `--focus` · `aria-invalid` ขอบแดง |
+| `.search-pill` | ช่องค้นหาแคปซูลพื้น surface สูง 40 (แถบบน) |
+| `.card` / `.card-lg` / `.empty-state` | การ์ดมุม 16 ขอบ `--border` / มุม 24 / เส้นประ มุม 16 |
+| `.chip` + `.chip-active` (หรือ `aria-current`/`aria-pressed`) | แคปซูลตัวกรอง/แท็บ ขอบ hairline · ที่เลือก = พื้น ink ตัวอักษร on-ink |
+| `.option` + `.option-on` | ตัวเลือกแบบการ์ด (radio/checkbox) มุม 8 · เลือกแล้ว = ขอบโคบอลต์ 2px + พื้น accent-soft |
+| `.badge`, `.kbd` | ป้ายแคปซูลพื้น surface / ปุ่มคีย์บอร์ด mono |
+| `.page-title`, `.section-title` | ดู §3.2 |
 
 ---
 
 ## 4. โครงหน้าจอ (App shell)
 
 ```
-┌───────────────┬──────────────────────────────────────────────┐
-│ Sidebar 264   │ Header: [ช่องค้นหา (ลิงก์/เปิด palette)]  [+ สร้างใหม่] [บัญชี] │
-│  โลโก้+ชื่อ WS │──────────────────────────────────────────────│
-│  Nav: หน้าแรก  │ Main (padding 28/32)                          │
-│       Inbox   │   H1 + คำอธิบาย                                │
-│       ของฉัน   │   เนื้อหาหน้า                                  │
-│       ถังขยะ   │                                              │
-│  Collections  │                                              │
-│  (tree ≤3 ชั้น)│                                              │
-└───────────────┴──────────────────────────────────────────────┘
+┌────────────────┬─────────────────────────────────────────────────────────────┐
+│ Sidebar 272    │ Header 64 (sticky): [ค้นหาแคปซูล Ctrl K] [+ สร้างใหม่]  ชื่อ/อีเมล [ออกจากระบบ] │
+│ ● DI Dev Inv.  │                                       เปลี่ยนรหัสผ่าน  [☾☀] [ธง]   │
+│ หน้าแรก        │─────────────────────────────────────────────────────────────│
+│ ของฉัน · Inbox │ Main (padding 32/40)                                         │
+│ COLLECTIONS    │   H1 (.page-title) + คำอธิบาย                                 │
+│ (tree ≤3 ชั้น)  │   เนื้อหา: ลิสต์อยู่ในการ์ดเดียว แถวคั่นด้วยเส้น --border-row        │
+│ ถังขยะ (ติดล่าง) │                                                              │
+│ ผู้ดูแลระบบ ›   │                                                              │
+└────────────────┴─────────────────────────────────────────────────────────────┘
 ```
-- ใช้ flex แบบ wrap: sidebar `flex: 0 0 264px`, คอลัมน์หลัก `flex: 999 1 560px; min-width: 0` เมื่อจอแคบ sidebar จะขึ้นไปอยู่บน (เมนูมือถืออยู่ใน §1.1(ข) เลื่อนไปหลังเฟส 1)
-- หน้า Editor ไม่มี sidebar (โหมดโฟกัส) มีแถบบนของตัวเองแทน
-- Sidebar: รายการที่เลือกอยู่ใช้พื้น `--accent-soft` + ตัวอักษร accent · ตัวเลขข้างชื่อ = จำนวนที่ผู้ใช้**มีสิทธิ์เห็น** (ใช้ predicate เดียวกับค้นหา ดู design.md §7.2) · เยื้องตามชั้น 10 / 28 / 46px
+- ใช้ flex แบบ wrap: sidebar `flex: 0 0 272px`, คอลัมน์หลัก `flex: 999 1 560px; min-width: 0` เมื่อจอแคบ sidebar จะขึ้นไปอยู่บน (เมนูมือถืออยู่ใน §1.1(ข) เลื่อนไปหลังเฟส 1)
+- Sidebar (ปรับ 2026-12-23): จอกว้าง ≥ 848px ติดหน้าจอสูงเท่าจอ เลื่อนเฉพาะกล่อง Collection tree (สูงอย่างน้อย 128px) · ถังขยะและ "ผู้ดูแลระบบ" ติดด้านล่าง · กลุ่มผู้ดูแลระบบพับไว้ กางเองเมื่ออยู่หน้า `/admin` · เมนูหลักมีไอคอนเส้น (`NavIcon`) คู่ข้อความ · ไม่มีเมนู "ค้นหา" แล้ว (ใช้ช่องค้นหาบน header / Ctrl+K ซึ่งมีแถว "เปิดหน้าค้นหาแบบมีตัวกรอง")
+- Collection tree พับ/กางได้: เริ่มต้นพับ · กางเองถึงตำแหน่งที่เปิดอยู่ · ที่ผู้ใช้กดกางเองจำใน localStorage ต่อผู้ใช้ (`di-tree:<userId>`) · เปิด/แก้/ดูประวัติรายการแล้วเน้น Collection (หรือ Inbox) ที่รายการอยู่ ถ้าผู้ใช้ไม่มีสิทธิ์เห็น Collection นั้นจะไม่เน้นอะไร
+- รายการที่เลือกเป็นแคปซูลพื้น `--accent-soft` ตัวหนาสี `text-link` · ตัวเลขข้างชื่อ = จำนวนที่ผู้ใช้**มีสิทธิ์เห็น** (ใช้ predicate เดียวกับค้นหา ดู design.md §7.2) · เยื้องเพิ่มชั้นละ 16px
+- ปุ่มธีมและธงภาษาเป็น segmented control แคปซูลพื้น surface ตัวที่เลือกเป็นวงขาวมีเงาเล็ก
+- หน้า login/คำเชิญ/เปลี่ยนรหัสผ่าน (`AuthCard`): พื้น `--surface` การ์ด `.card-lg` กลางหน้า กว้างสูงสุด 440 โลโก้วงกลม ink + ปุ่มธีม/ภาษาแถวบน
 
 ---
 
@@ -184,28 +183,28 @@ shadcn/ui: map `--background`→`--bg`, `--card`→`--sidebar`, `--popover`→`-
 | component | หน้าที่ / สเปก | ใช้ใน |
 |---|---|---|
 | `AppShell`, `Sidebar`, `CollectionTree` | ตามหัวข้อ 4, tree ซ้อนไม่เกิน 3 ชั้น | ทุกหน้ายกเว้น Editor, Quick, Dialog |
-| `SearchTrigger` | ช่องค้นหาในแถบบน มี `kbd` "Ctrl K" กดแล้วเปิด palette | Main, Detail |
-| `SearchInput` | input จริง ขอบ accent เมื่อโฟกัส | Search |
-| `CreateButton` | ปุ่ม "+ สร้างใหม่" (accent) เปิด Editor ทันที (ไม่มีเมนูเลือกประเภท — D22) · `/new?kind=` ตั้งป้ายเริ่มต้นได้ | แถบบน, Collection |
-| `KindChip` | chip mono 11px ขอบ `--border-strong` ข้อความตัวพิมพ์เล็ก: `note` `snippet` `script` `link` (รายการหนึ่งแสดงได้หลาย chip) | รายการ, ผลค้นหา, Detail |
-| `VisibilityBadge` | ไอคอน + ข้อความ ตามตาราง §6 | รายการ, ผลค้นหา, Detail, Editor |
-| `TagChip` | พื้น `--surface-hover` ตัวอักษร secondary 12px radius 6 (ในกลุ่มกรองใช้ปุ่มสูง 36px + จำนวน) | ทุกหน้า |
-| `ItemRow` | แถวในลิสต์: chip ป้าย · ชื่อ · summary · tag · breadcrumb · สิทธิ์ · เจ้าของ+เวลา (ขวา) | Main |
-| `ResultCard` | ชื่อ (ไฮไลต์) · breadcrumb · ตัวอย่างข้อความหรือบรรทัด code พร้อมเลขบรรทัด · tag | Search |
-| `Highlight` | `<mark>` พื้น accent-soft ตัวอักษร accent radius 3 **ต้อง escape HTML ก่อน** ตามที่ server ส่ง (design.md §8.5) | Search, Quick |
-| `FacetList` | แถวสูง 36px ชื่อ + จำนวน (กรองตามสิทธิ์) | Search |
-| `CommandPalette` | ใช้ `cmdk` กว้าง 640 แถวสูง 56 แถวที่เลือกพื้น accent-soft ท้ายแถวมีไอคอน Enter · footer บอกปุ่มลัด (↑↓, Enter, Ctrl+Enter) | Quick |
+| `SearchTrigger` | `.search-pill` ในแถบบน มี `kbd` "Ctrl K" กดแล้วเปิด palette | Main, Detail |
+| `SearchInput` | `.input` ทรงแคปซูล + ปุ่มค้นหา `.btn-primary` | Search |
+| `CreateButton` | ปุ่ม "+ สร้างใหม่" (`.btn-primary`) เปิด Editor ทันที (ไม่มีเมนูเลือกประเภท — D22) · `/new?kind=` ตั้งป้ายเริ่มต้นได้ | แถบบน, Collection |
+| `KindChip` | `.badge` แคปซูล mono 11px ข้อความตัวพิมพ์เล็ก: `note` `snippet` `script` `link` (รายการหนึ่งแสดงได้หลาย chip) | รายการ, ผลค้นหา, Detail |
+| `VisibilityBadge` | `VisIcon` สี + ข้อความ muted ตามตาราง §6 | รายการ, ผลค้นหา, Detail, Editor |
+| `TagChip` | แคปซูลพื้น `--surface` ตัวอักษร secondary 12px (tag cloud หน้าแรกใช้ `.chip` สูง 32 + จำนวน) | ทุกหน้า |
+| `ItemRow` | แถวสูง ≥ 64 ในการ์ดเดียวกัน คั่นด้วย `--border-row` hover พื้น surface: chip ป้าย · ชื่อ · summary · tag · breadcrumb · สิทธิ์ · เจ้าของ+เวลา (ขวา) | Main |
+| `ResultCard` | `.card` มุม 16: ชื่อ (ไฮไลต์) · breadcrumb · ตัวอย่างข้อความหรือบรรทัด code พร้อมเลขบรรทัด · tag | Search |
+| `Highlight` | `<mark>` พื้น accent-soft ตัวอักษร `text-link` radius 3 **ต้อง escape HTML ก่อน** ตามที่ server ส่ง (design.md §8.5) | Search, Quick |
+| `FacetList` | แถวแคปซูลสูง 36px ชื่อ + จำนวน ที่เลือก = พื้น ink (กรองตามสิทธิ์) · แท็บชนิดด้านบนผลเป็น `.chip` | Search |
+| `CommandPalette` | ใช้ `cmdk` กว้าง 640 มุม 24 แถวสูง 56 แถวที่เลือกพื้น accent-soft ตัวอักษร `text-link` ท้ายแถวมีไอคอน Enter · footer บอกปุ่มลัด (↑↓, Enter, Ctrl+Enter) | Quick |
 | `CodeBlock` | code fence ใน Markdown: แถบบน "ภาษา · N บรรทัด" + Copy · เลขบรรทัด · เลื่อนแนวนอนเมื่อยาว (ชื่อไฟล์เขียนเป็นตัวหนาเหนือ block เอง) | Detail |
 | `CodeEditor` | CodeMirror 6 โหมด Markdown (highlight code fence ตามภาษา) ธีมเดียวกับ CodeBlock · บรรทัดปัจจุบันพื้นขาวจาง 5% | Editor |
-| `PermissionRadioGroup` | `fieldset` + radio จริง 4 ตัวเลือก: ตาม Collection / ส่วนตัว / ทีมดูได้ / ทีมแก้ไขได้ (ตัวเลือกที่เลือกขอบ+พื้น accent) | Editor, Dialog |
-| `PermissionDialog` | `role="dialog"` `aria-modal` กว้าง 560 + ข้อความเตือนเมื่อสิทธิ์ต่างจาก Collection | Dialog |
+| `PermissionRadioGroup` | `fieldset` + radio จริง 4 ตัวเลือก: ตาม Collection / ส่วนตัว / ทีมดูได้ / ทีมแก้ไขได้ (`.option` — ที่เลือกขอบโคบอลต์ 2px + พื้น accent-soft) | Editor, Dialog |
+| `PermissionDialog` | `role="dialog"` `aria-modal` `.card-lg` กว้าง 560 + ข้อความเตือนเมื่อสิทธิ์ต่างจาก Collection | Dialog |
 | `TagInput` | ช่องรวม chip (× ลบ) + input autocomplete (กรองตามสิทธิ์) | Editor |
 | `Dropzone` | กรอบเส้นประ "ลากไฟล์มาวาง หรือเลือกไฟล์ · ไม่เกิน 50 MB" + รายการไฟล์ที่แนบ | Editor |
 | `ConcurrentEditBanner` | แถบพื้น accent-soft + จุด accent "ฟ้า กำลังเปิดแก้ไขรายการนี้อยู่…" | Editor |
 | `Breadcrumb` | `nav` + ลิงก์ คั่นด้วย › | Detail |
-| `InfoCard` | การ์ด `--sidebar` ขอบ `--border` radius 12 padding 14/16 หัวข้อ 13px muted | Detail |
-| `AuthCard` | การ์ดกลางหน้ากว้างสูงสุด ~420 บนพื้น `--bg` ไม่มี sidebar มีโลโก้ + ชื่อระบบ | Login, SetPassword |
-| `TextField` | `label` + input สูง ≥ 44px พื้น `--code-bg` ขอบ `--border` · โหมด readonly พื้น `--sidebar` ตัวอักษร muted | Login, SetPassword |
+| `InfoCard` | `.card` padding 16–20 หัวข้อ `.section-title` | Detail |
+| `AuthCard` | `.card-lg` กลางหน้ากว้างสูงสุด 440 บนพื้น `--surface` ไม่มี sidebar มีโลโก้วงกลม + ชื่อระบบ | Login, SetPassword |
+| `TextField` | `label` (13px/600 secondary) + `.input` · โหมด readonly ตัวอักษร muted | Login, SetPassword |
 | `PasswordField` | input + ปุ่มแสดง/ซ่อน (`aria-label`, 44×42) | Login, SetPassword |
 | `PasswordRules` | รายการกฎรหัสผ่าน ผ่านแล้วเป็นสีเขียวอ่อน + ไอคอนติ๊ก (ไม่พึ่งสีอย่างเดียว) | SetPassword |
 | `AlertBanner` | `role="alert"` ขอบ/พื้นสีแดงโปร่ง ไอคอน + หัวข้อ + บรรทัดรอง | Login |
@@ -222,11 +221,14 @@ shadcn/ui: map `--background`→`--bg`, `--card`→`--sidebar`, `--popover`→`-
 
 ## 6. ระดับสิทธิ์ ↔ UI
 
-| ค่าใน DB (`effective_visibility`) | ข้อความ UI | ไอคอน (lucide) | สี |
+| ค่าใน DB (`effective_visibility`) | ข้อความ UI | ไอคอน (`VisIcon`, SVG เส้น) | สี light / dark |
 |---|---|---|---|
-| `private` | ส่วนตัว | `Lock` | muted |
-| `workspace_view` | ทีมดูได้ | `Users` | muted |
-| `workspace_edit` | ทีมแก้ไขได้ | `Pencil` | accent |
+| `private` | ส่วนตัว | แม่กุญแจ | ส้ม `#c2410c` / `#fb923c` (`--vis-private`) |
+| `workspace_view` | ทีมดูได้ | ดวงตา | คราม `#4f46e5` / `#a5b4fc` (`--vis-view`) |
+| `workspace_edit` | ทีมแก้ไขได้ | ดินสอ | เขียว `#15803d` / `#4ade80` (`--vis-edit`) |
+| `inherit` (ตัวเลือกเท่านั้น) | ตาม Collection | ลูกศรสืบทอด | muted |
+
+คอนทราสต์ของไอคอน ≥ 4.2:1 ทั้งบนพื้นหน้าและบนกรอบพื้นสีอ่อน (เกณฑ์ไอคอน 3:1) · ข้อความของป้ายยังเป็นสี muted
 
 - ตัวเลือก "ตาม Collection" คือ `visibility = inherit` ใน DB ไม่ใช่ค่าที่แสดงเป็น badge (badge แสดงค่า effective เสมอ)
 - ใน Detail ต้องบอกที่มาของสิทธิ์ เช่น "สืบทอดจาก Infra & DevOps"
@@ -338,7 +340,7 @@ shadcn/ui: map `--background`→`--bg`, `--card`→`--sidebar`, `--popover`→`-
 
 ## 9. ข้อความหน้าจอ (i18n)
 
-ทุกข้อความผ่าน `next-intl` (หัวข้อ 13 ของ design.md) ข้อความที่ใช้ใน mockup (ใช้เป็นชุดเริ่มต้นของ `th.json`):
+ทุกข้อความอยู่ในพจนานุกรม `src/lib/i18n/messages.ts` (ทำเอง ไม่ใช้ `next-intl`) มีสองภาษา **th** (ต้นแบบ key) และ **en** (ต้องครบทุก key และไม่มีตัวอักษรไทย) · ผู้ใช้สลับด้วยปุ่มธงชาติ บันทึกที่ `users.locale` + cookie `di-locale` · ข้อความที่ใช้ใน mockup (ชุดเริ่มต้นของภาษาไทย):
 หน้าแรก · Inbox · ของฉัน · ถังขยะ · Collections · สร้างใหม่ · ค้นหา snippet, script, note… · แก้ไขล่าสุดในทีม · ดูทั้งหมด · ของฉันล่าสุด · Tag ที่ใช้บ่อย · แสดงเฉพาะรายการที่คุณมีสิทธิ์เห็น · พบ N รายการ · เรียงตาม: ความตรงกัน · ไวยากรณ์ค้นหา · ภาษา · วิธีใช้ · ไฟล์แนบ · รายละเอียด · สิทธิ์ · ประวัติล่าสุด · เปลี่ยนสิทธิ์ · แก้ไข · ประวัติ · ยกเลิก · บันทึก · บันทึกสิทธิ์ · ส่วนตัว · ทีมดูได้ · ทีมแก้ไขได้ · ตาม Collection · ลากไฟล์มาวางที่นี่ หรือเลือกไฟล์ · ไม่เกิน 50 MB ต่อไฟล์
 
 ---
@@ -357,17 +359,17 @@ shadcn/ui: map `--background`→`--bg`, `--card`→`--sidebar`, `--popover`→`-
 | เฟส 2 | ปุ่ม Google, การ์ดวิธีเข้าสู่ระบบ, หน้าบัญชีของฉัน (§7.13) |
 | 8 | ตรวจ accessibility, ขัดเกลา, หน้าจอมือถือแบบอ่านอย่างเดียว (ถ้ามีเวลา) |
 
-**ไม่ต้องรอ mockup เพิ่ม:** ส่วนที่ยังไม่มีภาพทั้งหมดในเฟส 1 สร้างตามสเปก §1.1(ก) ได้เลย ส่วนมือถือ/light mode/บัญชีของฉัน/Google อยู่ใน §1.1(ข)
+**ไม่ต้องรอ mockup เพิ่ม:** ส่วนที่ยังไม่มีภาพทั้งหมดในเฟส 1 สร้างตามสเปก §1.1(ก) ได้เลย ส่วนมือถือ/บัญชีของฉัน/Google อยู่ใน §1.1(ข) (light mode ทำแล้ว)
 
 ---
 
 ## 11. การตัดสินใจที่ทำไปใน mockup (ถ้าไม่เห็นด้วยให้แก้ได้)
 
-1. ใช้ dark mode เป็นหลัก ยังไม่มี light mode
+1. ใช้ dark mode เป็นหลัก (ค่าเริ่มต้น) — light mode เพิ่มภายหลังตามคำขอผู้ใช้ (§3.1)
 2. ใช้ IBM Plex Sans Thai + JetBrains Mono
 3. accent สีเหลืองอำพัน (เปลี่ยนได้)
 4. หน้าแรกเน้นรายการล่าสุดและปุ่มสร้าง ไม่มี dashboard ตัวเลข
-5. Sidebar แสดง Collection เป็น tree ตลอด ไม่ซ่อน
+5. Sidebar แสดง Collection เป็น tree เสมอ — ชั้นย่อยพับ/กางได้ (แก้ 2026-12-23 เดิม "ไม่ซ่อน")
 6. หน้า Editor เป็นหน้าเต็ม ไม่ใช่ modal
 7. ผลค้นหาแสดงบรรทัด code ที่เจอพร้อมเลขบรรทัด ไม่แสดงทั้งไฟล์
 8. ระบุตัวตนด้วยอีเมลอย่างเดียว ไม่มี username และไม่มีหน้าสมัครสมาชิก (D21)

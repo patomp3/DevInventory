@@ -40,14 +40,14 @@ export function UsersClient({ meId, users, invites }: { meId: string; users: U[]
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">{t("admin.users.title")}</h1>
-          <p className="mt-1 text-sm text-muted">{t("admin.users.summary", { active, disabled: users.length - active, pending: invites.length })}</p>
+          <h1 className="page-title">{t("admin.users.title")}</h1>
+          <p className="mt-1.5 text-sm text-muted">{t("admin.users.summary", { active, disabled: users.length - active, pending: invites.length })}</p>
         </div>
         <Button onClick={() => setModal({ k: "invite" })}>{t("admin.users.invite")}</Button>
       </div>
       {notice && <div className="mt-4"><Alert tone="warn">{notice}</Alert></div>}
 
-      <div className="mt-6 overflow-x-auto rounded-xl border border-line bg-sidebar">
+      <div className="mt-6 overflow-x-auto card">
         <table className="w-full text-left text-sm">
           <thead className="text-[13px] text-muted">
             <tr className="border-b border-line">
@@ -100,7 +100,7 @@ export function UsersClient({ meId, users, invites }: { meId: string; users: U[]
               <tr key={i.id} className="border-b border-[var(--border-row)] last:border-0">
                 <td className="px-4 py-3"><div className="flex items-center gap-3"><span aria-hidden className="h-8 w-8 rounded-full border border-dashed border-line" /><div className="text-muted">{i.email}</div></div></td>
                 <td className="px-4 py-3">{roleLabel(i.role)}</td>
-                <td className="px-4 py-3"><span className="text-accent"><span aria-hidden>● </span>{t("admin.users.pending")}</span></td>
+                <td className="px-4 py-3"><span className="text-link"><span aria-hidden>● </span>{t("admin.users.pending")}</span></td>
                 <td className="px-4 py-3 text-xs text-muted">{t("admin.users.expires", { date: new Date(i.expiresAt).toLocaleDateString(DATE_LOCALE[locale]) })}</td>
                 <td className="px-4 py-3 text-right">
                   <Button variant="ghost" className="min-h-9 px-3" onClick={async () => { await call(`/api/v1/admin/invites/${i.id}`, "DELETE"); router.refresh(); }}>{t("admin.users.revokeInvite")}</Button>
@@ -180,7 +180,7 @@ function InviteDialog({ onClose, onDone }: { onClose: () => void; onDone: (r: { 
         {err && <Alert>{err}</Alert>}
         <Field label={t("admin.users.email")} type="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <fieldset className="space-y-1.5">
-          <legend className="text-[13px] font-semibold text-muted">{t("admin.users.colRole")}</legend>
+          <legend className="text-[13px] font-semibold text-text-2">{t("admin.users.colRole")}</legend>
           {(["member", "admin"] as const).map((r) => (
             <label key={r} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
               <input type="radio" name="role" checked={role === r} onChange={() => setRole(r)} /> {roleLabel(r)}

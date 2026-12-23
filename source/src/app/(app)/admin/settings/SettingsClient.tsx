@@ -5,7 +5,8 @@ import { useLocale, useT } from "@/components/LocaleProvider";
 import { api } from "@/components/PermissionDialog";
 import { Alert, Button, Field } from "@/components/ui";
 import type { Effective } from "@/lib/permissions";
-import { VIS_HELP, VIS_ICON, VIS_LABEL } from "@/lib/visibility-labels";
+import { VIS_HELP, VIS_LABEL } from "@/lib/visibility-labels";
+import { VisIcon } from "@/components/VisIcon";
 
 type Limits = { maxFileMb: number; inviteDays: number; trashDays: number };
 
@@ -32,22 +33,22 @@ export function SettingsClient({ initial, limits }: { initial: { name: string; d
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="text-2xl font-semibold">{t("settings.title")}</h1>
-      <form onSubmit={save} className="space-y-5 rounded-xl border border-line bg-sidebar p-5">
+      <h1 className="page-title">{t("settings.title")}</h1>
+      <form onSubmit={save} className="space-y-5 card p-5">
         {err && <Alert>{err}</Alert>}
         {ok && <Alert tone="info">{t("settings.saved")}</Alert>}
         <Field label={t("settings.name")} required maxLength={80} value={name} onChange={(e) => { setName(e.target.value); setOk(false); }} />
         <div className="space-y-1.5">
-          <label htmlFor="lang" className="text-[13px] font-semibold text-muted">{t("settings.language")}</label>
-          <input id="lang" readOnly value={t(`lang.${locale}`)} className="min-h-11 w-full rounded-[10px] border border-line bg-sidebar px-3 text-muted" />
+          <label htmlFor="lang" className="text-[13px] font-semibold text-text-2">{t("settings.language")}</label>
+          <input id="lang" readOnly value={t(`lang.${locale}`)} className="input" />
           <p className="text-xs text-muted">{t("settings.languageHint")}</p>
         </div>
         <fieldset className="space-y-2">
-          <legend className="text-[13px] font-semibold text-muted">{t("settings.defaultVis")}</legend>
+          <legend className="text-[13px] font-semibold text-text-2">{t("settings.defaultVis")}</legend>
           {(["private", "workspace_view", "workspace_edit"] as const).map((o) => (
-            <label key={o} className={`flex cursor-pointer items-start gap-3 rounded-[10px] border p-3 ${vis === o ? "border-accent bg-accent-soft" : "border-line hover:bg-surface-hover"}`}>
+            <label key={o} className={`option items-start p-3 ${vis === o ? "option-on" : ""}`}>
               <input type="radio" name="vis" checked={vis === o} onChange={() => { setVis(o); setOk(false); }} className="mt-1 accent-[var(--accent)]" />
-              <span><span className="text-sm font-medium">{VIS_ICON[o]} {t(VIS_LABEL[o])}</span><span className="block text-xs text-muted">{t(VIS_HELP[o])}</span></span>
+              <span><span className="inline-flex items-center gap-1.5 text-sm font-semibold"><VisIcon value={o} size={16} />{t(VIS_LABEL[o])}</span><span className="block text-xs text-muted">{t(VIS_HELP[o])}</span></span>
             </label>
           ))}
           <p className="text-xs text-muted">{t("settings.defaultVisNote")}</p>
@@ -55,8 +56,8 @@ export function SettingsClient({ initial, limits }: { initial: { name: string; d
         <div className="flex justify-end"><Button type="submit" disabled={busy || !dirty || !name.trim()}>{t("common.save")}</Button></div>
       </form>
 
-      <section aria-labelledby="lim" className="rounded-xl border border-line bg-sidebar p-5">
-        <h2 id="lim" className="mb-2 text-[13px] font-semibold text-muted">{t("settings.limits")}</h2>
+      <section aria-labelledby="lim" className="card p-5">
+        <h2 id="lim" className="mb-2 text-[13px] font-semibold text-text-2">{t("settings.limits")}</h2>
         <dl className="grid grid-cols-[1fr_auto] gap-y-1.5 text-sm">
           <dt className="text-text-2">{t("settings.fileSize")}</dt><dd className="font-mono text-text">{t("settings.perFile", { n: limits.maxFileMb })}</dd>
           <dt className="text-text-2">{t("settings.inviteAge")}</dt><dd className="font-mono text-text">{t("settings.days", { n: limits.inviteDays })}</dd>

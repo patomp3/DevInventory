@@ -12,7 +12,7 @@ chk() { if [ "$2" == "$3" ]; then pass=$((pass+1)); else failn=$((failn+1)); ech
 j() { $PY -c "import sys,json; d=json.load(sys.stdin.buffer); print(d.get('$1'))" 2>/dev/null; }
 code() { curl -s -o /dev/null -w "%{http_code}" "$@"; }
 IP="9.$((RANDOM % 250)).$((RANDOM % 250)).$((RANDOM % 250))"     # IP สมมติของผู้โจมตี (throttle นับต่ออีเมล+IP)
-rm -f a.jar m.jar m2.jar
+rm -f a.jar m.jar m2.jar l.jar
 
 # --- ด่านหน้า: ไม่ล็อกอิน / CSRF / เส้นทางของ Better Auth ที่ต้องปิด
 chk unauth-admin-page-redirect 307 "$(code $B/admin/users)"
@@ -49,6 +49,16 @@ done
 chk locked-with-right-pw 429 "$(code -X POST $B/api/v1/auth/login -H "$O" -H "$J" -H "x-forwarded-for: $IP" -d "{\"email\":\"$ADMIN_EMAIL\",\"password\":\"$ADMIN_PW\"}")"
 chk unknown-email-same-error invalid_credentials "$(curl -s -X POST $B/api/v1/auth/login -H "$O" -H "$J" -d '{"email":"nobody-here@example.test","password":"whatever-123"}' | j error)"
 chk other-ip-not-locked 200 "$(curl -s -c a.jar -o /dev/null -w '%{http_code}' -X POST $B/api/v1/auth/login -H "$O" -H "$J" -d "{\"email\":\"$(echo "$ADMIN_EMAIL" | tr 'a-z' 'A-Z')\",\"password\":\"$ADMIN_PW\"}")"   # อีเมลตัวพิมพ์ใหญ่ก็ได้
+
+# --- audit ของ login ผิด / logout (design §11): 5 ครั้งที่ผิดถูกบันทึกกับบัญชีนั้น (ครั้งที่ถูกล็อกไม่บันทึก) และไม่มีรหัสผ่าน
+AID0=$($PSQL -t -A -c "select id from users where email = lower('$ADMIN_EMAIL')")
+chk audit-login-failed-count 5 "$($PSQL -t -A -c "select count(*) from audit_logs where action='auth.login_failed' and target_id='$AID0'")"
+chk audit-login-failed-no-pw 0 "$($PSQL -t -A -c "select count(*) from audit_logs where action='auth.login_failed' and coalesce(after::text,'') like '%wrong-password%'")"
+chk audit-login-failed-unknown-email-skipped 0 "$($PSQL -t -A -c "select count(*) from audit_logs where action='auth.login_failed' and coalesce(after::text,'') like '%nobody-here%'")"
+chk logout-login 200 "$(curl -s -c l.jar -o /dev/null -w '%{http_code}' -X POST $B/api/v1/auth/login -H "$O" -H "$J" -d "{\"email\":\"$ADMIN_EMAIL\",\"password\":\"$ADMIN_PW\"}")"
+chk logout-ok 200 "$(curl -s -b l.jar -c l.jar -o /dev/null -w '%{http_code}' -X POST $B/api/auth/sign-out -H "$O" -H "$J" -d '{}')"
+chk logout-session-gone 307 "$(code -b l.jar $B/)"
+chk audit-logout 1 "$($PSQL -t -A -c "select count(*) from audit_logs where action='auth.logout' and actor_id='$AID0'")"
 
 # --- เปลี่ยนรหัสผ่าน: รหัสอ่อน/ซ้ำ/ผิด ถูกปฏิเสธ
 chk weak-pw-rejected weak_password "$(curl -s -b a.jar -X POST $B/api/v1/auth/change-password -H "$O" -H "$J" -d "{\"currentPassword\":\"$ADMIN_PW\",\"newPassword\":\"password123\"}" | j error)"
@@ -120,5 +130,5 @@ chk dbrole-items-crud "t t t t" "$(echo "$(priv items SELECT) $(priv items INSER
 chk dbrole-migrations-hidden f "$(priv _migrations SELECT)"
 chk dbrole-cannot-create-in-schema f "$($PSQL -t -A -c "select has_schema_privilege('inventory_app','public','CREATE')")"
 
-rm -f a.jar m.jar m2.jar
+rm -f a.jar m.jar m2.jar l.jar
 echo "passed=$pass failed=$failn"

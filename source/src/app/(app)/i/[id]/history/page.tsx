@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { RestoreButton } from "./RestoreButton";
 import { BodyDiff, FieldChanges } from "@/components/DiffView";
+import { ActiveLocation } from "@/components/ActiveLocation";
+import { itemLocation } from "@/lib/nav-tree";
 import { orNotFound, requireCtx } from "@/lib/auth/session";
 import { changedFields, sideBySide } from "@/lib/item-history";
 import { getItemDetail } from "@/lib/items";
@@ -26,8 +28,9 @@ export default async function HistoryPage({ params, searchParams }: { params: Pr
 
   return (
     <div>
+      <ActiveLocation at={itemLocation(item)} />
       <nav aria-label="breadcrumb" className="mb-2 text-xs text-muted"><Link href={`/i/${id}`} className="hover:text-text">{t("hist.back")}</Link></nav>
-      <h1 className="break-words text-2xl font-semibold">{t("hist.title", { title: item.title })}</h1>
+      <h1 className="page-title break-words">{t("hist.title", { title: item.title })}</h1>
       <p className="mt-1 text-xs text-muted">{t("hist.summary", { n: versions.length, v: item.version })}</p>
 
       <div className="mt-6 flex flex-wrap gap-6">
@@ -38,10 +41,10 @@ export default async function HistoryPage({ params, searchParams }: { params: Pr
               return (
                 <li key={v.version}>
                   <Link href={`/i/${id}/history?v=${v.version}`} aria-current={on ? "true" : undefined}
-                    className={`block rounded-lg border px-3 py-2 ${on ? "border-accent bg-accent-soft" : "border-transparent hover:bg-surface-hover"}`}>
+                    className={`block rounded-xl border px-3 py-2 ${on ? "border-link bg-accent-soft" : "border-transparent hover:bg-surface"}`}>
                     <div className="flex items-center justify-between">
-                      <span className={`font-mono text-sm ${on ? "text-accent" : "text-text"}`}>v{v.version}</span>
-                      {v.version === item.version && <span className="rounded border border-[var(--border-strong)] px-1.5 font-mono text-[10px] text-text-2">{t("common.current")}</span>}
+                      <span className={`font-mono text-sm ${on ? "text-link" : "text-text"}`}>v{v.version}</span>
+                      {v.version === item.version && <span className="kbd text-[10px]">{t("common.current")}</span>}
                     </div>
                     <div className="text-xs text-muted">{v.editedByName}</div>
                     <div className="text-xs text-faint">{fmt(v.createdAt)}</div>
@@ -55,7 +58,7 @@ export default async function HistoryPage({ params, searchParams }: { params: Pr
         <section className="min-w-0 flex-[999_1_480px] space-y-4" aria-label={t("hist.versionN", { v: selected })}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold">
+              <h2 className="section-title">
                 {t("hist.versionN", { v: selected })}
                 {sel.prev ? <span className="text-sm font-normal text-muted"> {t("hist.vs", { v: sel.prev.version })}</span> : <span className="text-sm font-normal text-muted"> {t("hist.first")}</span>}
               </h2>

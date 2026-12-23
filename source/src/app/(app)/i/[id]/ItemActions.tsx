@@ -7,6 +7,7 @@ import { api, PermissionDialog } from "@/components/PermissionDialog";
 import { CollectionPicker, type PickTarget } from "@/components/CollectionPicker";
 import { Alert, Button, Dialog } from "@/components/ui";
 import type { Effective, Setting } from "@/lib/permissions";
+import { pushFresh } from "@/lib/nav-refresh";
 
 type Target = PickTarget;
 
@@ -21,8 +22,8 @@ export function ItemActions({ id, canEdit, canManage, visibility, effective, has
   const close = () => { setDlg(null); setErr(""); };
   return (
     <div className="flex flex-wrap gap-2">
-      <Link href={`/i/${id}/history`} className="inline-flex min-h-11 items-center rounded-lg border border-line px-4 text-sm text-text-2 hover:bg-surface-hover">{t("item.history")}</Link>
-      {canEdit && <Link href={`/i/${id}/edit`} className="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 text-sm font-medium text-on-accent hover:brightness-110">{t("item.edit")}</Link>}
+      <Link href={`/i/${id}/history`} className="btn btn-secondary">{t("item.history")}</Link>
+      {canEdit && <Link href={`/i/${id}/edit`} className="btn btn-primary">{t("item.edit")}</Link>}
       {canManage && (
         <>
           <Button variant="secondary" onClick={() => setDlg("perm")}>{t("vis.changePerm")}</Button>
@@ -45,7 +46,7 @@ export function ItemActions({ id, canEdit, canManage, visibility, effective, has
           <div className="space-y-4">
             {err && <Alert>{err}</Alert>}
             <div className="space-y-1.5">
-              <p className="text-[13px] font-semibold text-muted">{t("move.destination")}</p>
+              <p className="text-[13px] font-semibold text-text-2">{t("move.destination")}</p>
               <CollectionPicker targets={targets} value={dest} onChange={setDest} currentId={collectionId} />
               <p className="text-xs text-muted">{t("picker.hint")}</p>
             </div>
@@ -71,7 +72,7 @@ export function ItemActions({ id, canEdit, canManage, visibility, effective, has
               <Button variant="danger" onClick={async () => {
                 const r = await api(`/api/v1/items/${id}`, "DELETE");
                 if (!r.ok) return setErr(r.error!);
-                router.push(collectionId ? `/c/${collectionId}` : "/inbox"); router.refresh();
+                pushFresh(router, collectionId ? `/c/${collectionId}` : "/inbox");
               }}>{t("common.delete")}</Button>
             </div>
           </div>

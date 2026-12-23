@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dev Inventory — เส้นทางของ request</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #ffffff;
+      --color-ink:    #0a1317;
+      --color-muted:  #5d6c7b;
+      --color-accent: #0064e0;
+      --font-sans: 'IBM Plex Sans Thai', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--color-muted); margin-bottom: 0.5rem;
+    }
+    h1 { font-family: var(--font-sans); font-size: 2rem; font-weight: 700; line-height: 1.25; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · 9bbf439 + local changes</p>
+    <h1>Dev Inventory — เส้นทางของ request</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="system-flow-title system-flow-desc">
+        <title id="system-flow-title">Dev Inventory — เส้นทางของ request</title>
+        <desc id="system-flow-desc">request จากเบราว์เซอร์ผ่าน Caddy เข้าหน้าเว็บหรือ REST API ของ Next.js ทุกการอ่านข้อมูลผ่าน permission engine ก่อนถึง PostgreSQL ส่วนไฟล์แนบเก็บบนดิสก์ และมีงานลบถังขยะกับ backup ทำงานตามรอบ</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5d6c7b"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0064e0"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#444950"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#ffffff"/>
+
+        <g transform="translate(0,-40)">
+        <!-- ===== Zones ===== -->
+        <rect x="424" y="120" width="464" height="336" rx="8" fill="rgba(10,19,23,0.02)" stroke="rgba(10,19,23,0.14)" stroke-width="0.8"/>
+        <rect x="560" y="124" width="192" height="14" rx="2" fill="#ffffff"/>
+        <text x="656" y="134" fill="#647382" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.14em">CONTAINER APP · NEXT.JS 15</text>
+
+        <rect x="920" y="120" width="328" height="336" rx="8" fill="rgba(10,19,23,0.02)" stroke="rgba(10,19,23,0.14)" stroke-width="0.8"/>
+        <rect x="1012" y="124" width="144" height="14" rx="2" fill="#ffffff"/>
+        <text x="1084" y="134" fill="#647382" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.14em">DATA · VOLUMES</text>
+
+        <rect x="920" y="520" width="328" height="160" rx="8" fill="rgba(10,19,23,0.02)" stroke="rgba(10,19,23,0.14)" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <rect x="1000" y="524" width="168" height="14" rx="2" fill="#ffffff"/>
+        <text x="1084" y="534" fill="#647382" font-size="10" font-family="'IBM Plex Sans Thai', sans-serif" text-anchor="middle">SCHEDULED · ทุกคืน</text>
+
+        <!-- ===== Connectors (drawn before nodes) ===== -->
+        <!-- Browser → Caddy -->
+        <line x1="184" y1="292" x2="240" y2="292" stroke="#444950" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="192" y="266" width="40" height="12" rx="2" fill="#ffffff"/>
+        <text x="212" y="275" fill="#647382" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.06em">HTTPS</text>
+
+        <!-- Caddy → Pages -->
+        <path d="M384,276 H412 Q420,276 420,268 V204 Q420,196 428,196 H472" fill="none" stroke="#444950" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="430" y="170" width="36" height="12" rx="2" fill="#ffffff"/>
+        <text x="448" y="179" fill="#647382" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.06em">PAGE</text>
+
+        <!-- Caddy → API -->
+        <path d="M384,308 H412 Q420,308 420,316 V380 Q420,388 428,388 H472" fill="none" stroke="#444950" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="430" y="362" width="36" height="12" rx="2" fill="#ffffff"/>
+        <text x="448" y="371" fill="#647382" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.06em">JSON</text>
+
+        <!-- Pages → Permission engine -->
+        <path d="M656,196 H676 Q684,196 684,204 V268 Q684,276 692,276 H712" fill="none" stroke="#5d6c7b" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- API → Permission engine -->
+        <path d="M656,376 H676 Q684,376 684,368 V316 Q684,308 692,308 H712" fill="none" stroke="#5d6c7b" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Permission engine → PostgreSQL (focal) -->
+        <path d="M864,292 H884 Q892,292 892,284 V192 Q892,184 900,184 H960" fill="none" stroke="#0064e0" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+        <rect x="900" y="158" width="52" height="12" rx="2" fill="#ffffff"/>
+        <text x="926" y="167" fill="#0064e0" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SQL WHERE</text>
+
+        <!-- API → Files (hop over purge path at x=936) -->
+        <path d="M656,400 H928 a 8,8 0 0,1 16,0 H960" fill="none" stroke="#5d6c7b" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="772" y="376" width="80" height="14" rx="2" fill="#ffffff"/>
+        <text x="812" y="387" fill="#647382" font-size="10" font-family="'IBM Plex Sans Thai', sans-serif" text-anchor="middle">อัปโหลด/โหลด</text>
+
+        <!-- Purge → PostgreSQL (dashed, async) -->
+        <path d="M960,600 H944 Q936,600 936,592 V224 Q936,216 944,216 H960" fill="none" stroke="#5d6c7b" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <!-- Purge → Files -->
+        <line x1="1020" y1="568" x2="1020" y2="424" stroke="#5d6c7b" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <rect x="1028" y="484" width="40" height="14" rx="2" fill="#ffffff"/>
+        <text x="1048" y="495" fill="#647382" font-size="10" font-family="'IBM Plex Sans Thai', sans-serif" text-anchor="middle">ลบถาวร</text>
+
+        <!-- Backup → Files -->
+        <path d="M1120,388 H1136 Q1144,388 1144,396 V568" fill="none" stroke="#5d6c7b" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <!-- Backup → PostgreSQL -->
+        <line x1="1200" y1="240" x2="1200" y2="568" stroke="#5d6c7b" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+        <!-- ===== Nodes ===== -->
+        <!-- Browser (input) -->
+        <rect x="32" y="256" width="152" height="72" rx="6" fill="#ffffff"/>
+        <rect x="32" y="256" width="152" height="72" rx="6" fill="#ffffff" stroke="#5d6c7b" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="108" y="288" fill="#0a1317" font-size="13" font-weight="600" font-family="'IBM Plex Sans Thai', sans-serif" text-anchor="middle">ผู้ใช้ · เบราว์เซอร์</text>
+        <text x="108" y="308" fill="#5d6c7b" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">React · Ctrl+K</text>
+
+        <!-- Caddy -->
+        <rect x="240" y="256" width="144" height="72" rx="6" fill="#ffffff"/>
+        <rect x="240" y="256" width="144" height="72" rx="6" fill="#ffffff" stroke="#0a1317" stroke-width="1"/>
+        <text x="312" y="288" fill="#0a1317" font-size="13" font-weight="600" font-family="'IBM Plex Sans Thai', sans-serif" text-anchor="middle">Caddy</text>
+        <text x="312" y="308" fill="#5d6c7b" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">TLS · HSTS · proxy</text>
+
+        <!-- Pages -->
+        <rect x="472" y="160" width="184" height="72" rx="6" fill="#ffffff"/>
+        <rect x="472" y="160" width="184" height="72" rx="6" fill="#ffffff" stroke="#0a1317" stroke-width="1"/>
+        <text x="564" y="192" fill="#0a1317" font-size="13" font-weight="600" font-family="'IBM Plex Sans Thai', sans-serif" text-anchor="middle">หน้าเว็บ</text>
+        <text x="564" y="212" fill="#5d6c7b" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">middleware: CSP nonce</text>
+
+        <!-- API -->
+        <rect x="472" y="352" width="184" height="72" rx="6" fill="#ffffff"/>
+        <rect x="472" y="352" width="184" height="72" rx="6" fill="#ffffff" stroke="#0a1317" stroke-width="1"/>
+        <text x="564" y="384" fill="#0a1317" font-size="13" font-weight="600" font-family="'IBM Plex Sans Thai', sans-serif" text-anchor="middle">REST API /api/v1</text>
+        <text x="564" y="404" fill="#5d6c7b" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">userRoute: Origin + session</text>
+
+        <!-- Permission engine (focal) -->
+        <rect x="712" y="248" width="152" height="88" rx="6" fill="#ffffff"/>
+        <rect x="712" y="248" width="152" height="88" rx="6" fill="rgba(0,100,224,0.08)" stroke="#0064e0" stroke-width="1.4"/>
+        <text x="788" y="276" fill="#0a1317" font-size="13" font-weight="600" font-family="'IBM Plex Sans Thai', sans-serif" text-anchor="middle">Permission engine</text>
+        <text x="788" y="296" fill="#0064e0" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">visibleItemsWhere</text>
+        <text x="788" y="316" fill="#5d6c7b" font-size="10" font-family="'IBM Plex Sans Thai', sans-serif" text-anchor="middle">ไม่เห็น 404 · แก้ไม่ได้ 403</text>
+
+        <!-- PostgreSQL -->
+        <rect x="960" y="160" width="256" height="80" rx="6" fill="#ffffff"/>
+        <rect x="960" y="160" width="256" height="80" rx="6" fill="#f1f4f7" stroke="#0a1317" stroke-width="1"/>
+        <text x="1088" y="194" fill="#0a1317" font-size="13" font-weight="600" font-family="'IBM Plex Sans Thai', sans-serif" text-anchor="middle">PostgreSQL 17</text>
+        <text x="1088" y="214" fill="#5d6c7b" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">ICU th-TH · audit_logs append-only</text>
+
+        <!-- Files -->
+        <rect x="960" y="352" width="160" height="72" rx="6" fill="#ffffff"/>
+        <rect x="960" y="352" width="160" height="72" rx="6" fill="#f1f4f7" stroke="#0a1317" stroke-width="1"/>
+        <text x="1040" y="384" fill="#0a1317" font-size="13" font-weight="600" font-family="'IBM Plex Sans Thai', sans-serif" text-anchor="middle">ไฟล์แนบ</text>
+        <text x="1040" y="404" fill="#5d6c7b" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">FILES_DIR/ws/uuid</text>
+
+        <!-- Purge job -->
+        <rect x="960" y="568" width="120" height="64" rx="6" fill="#ffffff"/>
+        <rect x="960" y="568" width="120" height="64" rx="6" fill="#ffffff" stroke="#5d6c7b" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="1020" y="596" fill="#0a1317" font-size="13" font-weight="600" font-family="'IBM Plex Sans Thai', sans-serif" text-anchor="middle">ล้างถังขยะ</text>
+        <text x="1020" y="614" fill="#5d6c7b" font-size="10" font-family="'IBM Plex Sans Thai', sans-serif" text-anchor="middle">job:purge · 30 วัน</text>
+
+        <!-- Backup -->
+        <rect x="1104" y="568" width="120" height="64" rx="6" fill="#ffffff"/>
+        <rect x="1104" y="568" width="120" height="64" rx="6" fill="#ffffff" stroke="#5d6c7b" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="1164" y="596" fill="#0a1317" font-size="13" font-weight="600" font-family="'IBM Plex Sans Thai', sans-serif" text-anchor="middle">Backup</text>
+        <text x="1164" y="614" fill="#5d6c7b" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">pg_dump + restic</text>
+
+        <!-- Callout -->
+        <text x="472" y="496" fill="#444950" font-size="11" font-family="'IBM Plex Sans Thai', sans-serif">ทุก query ที่คืนรายการกรองสิทธิ์ใน SQL ตั้งแต่ต้น (ไม่กรองทีหลังใน JS)</text>
+        <text x="472" y="514" fill="#444950" font-size="11" font-family="'IBM Plex Sans Thai', sans-serif">ไฟล์แนบไม่มีสิทธิ์ของตัวเอง — ตรวจผ่านรายการแม่เสมอ</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

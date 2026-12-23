@@ -9,13 +9,15 @@ const body = z.object({
   icon: z.string().max(8).nullish(),
   parentId: z.string().uuid().nullable().optional(),
   visibility: z.enum(["inherit", "private", "workspace_view", "workspace_edit"]).optional(),
+  // true = ตั้ง Collection ย่อย + รายการข้างในทั้งหมดเป็น "ตาม Collection" (เฉพาะที่ผู้ทำจัดการได้)
+  applyToChildren: z.boolean().optional(),
 });
 
 export const PATCH = userRoute<{ id: string }>(async ({ req, ctx, params }) => {
   const p = body.safeParse(await readJson(req));
   if (!p.success) throw new AppError(422, "validation");
-  await updateCollection(ctx, params.id, p.data, req);
-  return json({ ok: true });
+  const r = await updateCollection(ctx, params.id, p.data, req);
+  return json({ ok: true, ...(r.cascade && { cascade: r.cascade }) });
 });
 
 export const DELETE = userRoute<{ id: string }>(async ({ req, ctx, params }) => {

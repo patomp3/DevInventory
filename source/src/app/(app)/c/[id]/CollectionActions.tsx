@@ -5,11 +5,13 @@ import { useT } from "@/components/LocaleProvider";
 import { api, PermissionDialog } from "@/components/PermissionDialog";
 import { Alert, Button, Dialog, Field } from "@/components/ui";
 import type { Effective, Setting } from "@/lib/permissions";
+import { pushFresh } from "@/lib/nav-refresh";
 
 export function CollectionActions({ id, name, visibility, effective, hasParent }: { id: string; name: string; visibility: Setting; effective: Effective; hasParent: boolean }) {
   const router = useRouter();
   const t = useT();
-  const [dlg, setDlg] = useState<"perm" | "rename" | "delete" | null>(null);
+  const [dlg, setDlg] = useState<"perm" | "rename" | "delete" | "cascadeDone" | null>(null);
+  const [done, setDone] = useState<{ collections: number; items: number; skipped: number } | null>(null);
   const [val, setVal] = useState(name);
   const [err, setErr] = useState("");
   const close = () => { setDlg(null); setErr(""); };
@@ -21,13 +23,23 @@ export function CollectionActions({ id, name, visibility, effective, hasParent }
 
       {dlg === "perm" && (
         <PermissionDialog title={t("coll.permTitle")} current={visibility} effective={effective} canInherit={hasParent}
-          widerWarning={t("coll.permWarn")}
+          widerWarning={t("coll.permWarn")} cascade
           onClose={close}
-          onSave={async (v) => {
-            const r = await api(`/api/v1/collections/${id}`, "PATCH", { visibility: v });
+          onSave={async (v, applyToChildren) => {
+            const r = await api(`/api/v1/collections/${id}`, "PATCH", { visibility: v, ...(applyToChildren && { applyToChildren: true }) });
             if (!r.ok) return r.error;
-            close(); router.refresh();
+            router.refresh();
+            if (r.data.cascade) { setDone(r.data.cascade); setDlg("cascadeDone"); } else close();
           }} />
+      )}
+      {dlg === "cascadeDone" && done && (
+        <Dialog title={t("coll.cascadeDoneTitle")} onClose={close} width={460}>
+          <div className="space-y-4">
+            <p className="text-sm text-text-2">{t("coll.cascadeDone", { c: done.collections, i: done.items })}</p>
+            {done.skipped > 0 && <Alert tone="warn">{t("coll.cascadeSkipped", { n: done.skipped })}</Alert>}
+            <div className="flex justify-end"><Button onClick={close}>{t("common.close")}</Button></div>
+          </div>
+        </Dialog>
       )}
       {dlg === "rename" && (
         <Dialog title={t("coll.renameTitle")} onClose={close} width={460}>
@@ -53,7 +65,7 @@ export function CollectionActions({ id, name, visibility, effective, hasParent }
               <Button variant="danger" onClick={async () => {
                 const r = await api(`/api/v1/collections/${id}`, "DELETE");
                 if (!r.ok) return setErr(r.error!);
-                router.push("/"); router.refresh();
+                pushFresh(router, "/");
               }}>{t("common.delete")}</Button>
             </div>
           </div>

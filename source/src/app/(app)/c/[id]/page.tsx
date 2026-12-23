@@ -31,7 +31,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ id:
       </nav>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">{c.name}</h1>
+          <h1 className="page-title">{c.name}</h1>
           <div className="mt-1 flex items-center gap-3 text-sm text-muted">
             <VisibilityBadge value={c.visibility} />
             {c.visibility === "inherit" && <VisibilityBadge value={c.effectiveVisibility} />}
@@ -39,16 +39,16 @@ export default async function CollectionPage({ params }: { params: Promise<{ id:
           {c.description && <p className="mt-2 text-sm text-text-2">{c.description}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
-          {edit && <Link href={`/new?c=${id}`} className="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 text-sm font-medium text-on-accent hover:brightness-110">{t("coll.addItem")}</Link>}
+          {edit && <Link href={`/new?c=${id}`} className="btn btn-primary">{t("coll.addItem")}</Link>}
           {edit && c.depth < 3 && <NewCollectionButton parentId={id} label={t("coll.addSub")} variant="secondary" />}
           {manage && <CollectionActions id={id} name={c.name} visibility={c.visibility} effective={c.effectiveVisibility} hasParent={!!c.parentId} />}
         </div>
       </div>
       {kids.length > 0 && (
         <section className="mt-6" aria-label={t("coll.subs")}>
-          <h2 className="mb-2 text-[13px] font-semibold text-muted">{t("coll.subs")}</h2>
+          <h2 className="mb-2 text-[13px] font-semibold text-text-2">{t("coll.subs")}</h2>
           <div className="flex flex-wrap gap-2">
-            {kids.map((k) => <Link key={k.id} href={`/c/${k.id}`} className="rounded-[10px] border border-line bg-surface px-3 py-2 text-sm hover:bg-surface-hover">{k.name} <span className="font-mono text-xs text-muted">{k.count}</span></Link>)}
+            {kids.map((k) => <Link key={k.id} href={`/c/${k.id}`} className="btn btn-secondary btn-sm">{k.name} <span className="font-mono text-xs text-muted">{k.count}</span></Link>)}
           </div>
         </section>
       )}
